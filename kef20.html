@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Δομικά υλικά: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Διαδραστικό εργαστήριο δομικών υλικών: σύνθεση σκυροδέματος, ενυδάτωση, διάρκεια ζωής στη θάλασσα, σκέβρωμα ξύλου, συντελεστής U και πρόκληση προβλήτας.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Δομικά υλικά: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 20 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#synthesi">Σύνθεση</a><a href="#enydatosi">Ενυδάτωση</a><a href="#zoi">Διάρκεια ζωής</a><a href="#xylo">Ξύλο</a><a href="#toixos">Τοίχος</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}canvas.flat{height:auto;cursor:default;border-radius:10px;touch-action:auto}.cap{font-size:14px;color:var(--mut);margin:6px 0 14px}</style>
+<section id="s-synthesi"><h2>Σύνθεση σκυροδέματος</h2><p>Αλλάξτε νερό, τσιμέντο και χαλίκι. Η άμμος γεμίζει ό,τι μένει από το 1&nbsp;m³. Βρείτε σύνθεση για C30/37 σε περιβάλλον XC4.</p>
+<div class="two"><div><svg id="sv" role="img" aria-label="Απόλυτοι όγκοι σε ένα κυβικό μέτρο"></svg><p class="cap">Όγκοι σε λίτρα. Κλίμακα: όλη η ράβδος είναι 1000 L.</p><svg id="sp" role="img" aria-label="Αντοχή ανάλογα με τον λόγο νερού προς τσιμέντο"></svg><p class="cap">Νόμος του Abrams με A = 124 MPa και B = 14,5. Διακεκομμένη: απαιτούμενη μέση αντοχή 38 MPa.</p></div>
+<div id="sctl"><dl id="sr"></dl><p class="msg" id="sm" aria-live="polite"></p></div></div></section>
+<section id="s-enydatosi"><h2>Ενυδάτωση: πού πηγαίνει το νερό</h2><p>Οι κόκκοι του τσιμέντου καταναλώνονται και η γέλη απλώνεται γύρω τους. Δείτε πόσοι πόροι μένουν.</p>
+<div class="two"><div><canvas id="hc" class="flat" width="640" height="400" role="img" aria-label="Τομή πάστας τσιμέντου"></canvas><p class="cap">Σκούρο: τσιμέντο. Μπεζ: γέλη. Γαλάζιο: τριχοειδείς πόροι. Οι κόκκοι είναι σχηματικοί.</p><svg id="hp" role="img" aria-label="Όγκοι ως προς τον βαθμό ενυδάτωσης"></svg><p class="cap">Όγκοι του μοντέλου Powers. Κόκκινο σημείο: η σημερινή κατάσταση.</p></div>
+<div id="hctl"><dl id="hr"></dl><p class="msg" id="hm" aria-live="polite"></p></div></div></section>
+<section id="s-zoi"><h2>Πότε θα σκουριάσει ο οπλισμός;</h2><p>Σκυρόδεμα σε ζώνη παλίρροιας. Αφήστε τα έτη να περάσουν και παρακολουθήστε το αλάτι να πλησιάζει τη ράβδο.</p>
+<div class="seg"><button data-zm="0">Κοινός χάλυβας</button><button data-zm="1">Ανοξείδωτος</button><button class="go" id="zgo">Να περάσουν τα έτη</button></div>
+<div class="two"><div><canvas id="zc" class="flat" width="640" height="220" role="img" aria-label="Τομή επικάλυψης με χλωριόντα"></canvas><p class="cap">Αριστερά η θάλασσα. Μπλε: χλωριόντα. Ο κύκλος είναι η ράβδος.</p><svg id="zp" role="img" aria-label="Προφίλ χλωριόντων"></svg><p class="cap">Μπλε: χλωριόντα. Κόκκινη διακεκομμένη: κρίσιμη συγκέντρωση. Γκρίζα: θέση του οπλισμού.</p></div>
+<div id="zctl"><dl id="zr"></dl><p class="msg" id="zm" aria-live="polite"></p></div></div></section>
+<section id="s-xylo"><h2>Γιατί σκεβρώνει η σανίδα;</h2><p>Η εφαπτομενική ρίκνωση είναι μεγαλύτερη από την ακτινική. Μετακινήστε την καρδιά του κορμού και στεγνώστε το ξύλο.</p>
+<div class="seg"><button data-xm="0">Λευκή δρυς</button><button data-xm="1">Έλατο Douglas</button><button data-xm="2">Ερυθρελάτη Sitka</button></div>
+<div class="two"><div class="stage"><canvas id="xc"></canvas><span class="hint">Σύρετε για περιστροφή</span></div>
+<div id="xctl"><dl id="xr"></dl><p class="msg" id="xm" aria-live="polite"></p><p class="cap">Σανίδα 140 × 30 mm. Η παραμόρφωση στο σχήμα είναι μεγεθυμένη 4 φορές.</p></div></div></section>
+<section id="s-toixos"><h2>Ο τοίχος και ο συντελεστής U</h2><p>Κονίαμα, τούβλο, μόνωση, τούβλο, κονίαμα, όπως στο Παράδειγμα 20.12. Αλλάξτε τη μόνωση και τον καιρό.</p>
+<div class="seg"><button data-tz="0">Ζώνη Α</button><button data-tz="1">Ζώνη Β</button><button data-tz="2">Ζώνη Γ</button><button data-tz="3">Ζώνη Δ</button></div>
+<div class="two"><div><svg id="tp" role="img" aria-label="Θερμοκρασία μέσα στον τοίχο"></svg><p class="cap">Μπλε: θερμοκρασία από μέσα προς τα έξω. Κίτρινο: μόνωση. Κόκκινο: τούβλο.</p></div>
+<div id="tctl"><dl id="tr"></dl><p class="msg" id="tm" aria-live="polite"></p></div></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: προβλήτα 50 ετών</h2><p>Σχεδιάστε το σκυρόδεμα ενός πασσάλου στη ζώνη της παλίρροιας με το λιγότερο τσιμέντο Portland. Το νερό είναι 170 kg/m³.</p>
+<div class="two"><div><svg id="qp" role="img" aria-label="Προφίλ χλωριόντων στα 50 έτη"></svg><p class="cap">Χλωριόντα στα 50 έτη. Κόκκινο σημείο: στη θέση του οπλισμού.</p>
+<div class="msg"><b>Κανόνες.</b> Έναρξη διάβρωσης μετά τα 50 έτη. Μέση αντοχή τουλάχιστον 43 MPa. Νερό προς συνδετικό έως 0,45. Τέφρα έως 35&nbsp;%. Επικάλυψη έως 65&nbsp;mm. Για την αντοχή, η τέφρα μετρά σαν 0,4 του τσιμέντου (απλοποίηση του εργαστηρίου).</div></div>
+<div id="qctl"><div class="seg"><button class="go" id="qgo">Έλεγχος</button></div><p class="msg" id="qm" aria-live="polite">Με σκέτο τσιμέντο Portland δεν βγαίνει. Δοκιμάστε το και δείτε γιατί.</p><dl id="qr"></dl></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[{"titlos":"Θέμα 20.Θ1: τοίχος αντιστήριξης (60 λεπτά)","ekfonisi":"Τοίχος αντιστήριξης κατηγορίας XC4 από C30/37. Δίνονται W = 185 kg/m³, αέρας 2 %, χαλίκι 390 L, ρ<sub>g</sub> = 2,70 και ρ<sub>s</sub> = 2,65 kg/L, A = 124 MPa, B = 14,5, s = 0,25. Ζητούνται: (α) w/c και τσιμέντο, (β) μάζες αδρανών και πυκνότητα, (γ) αντοχή στις 7 ημέρες και χρόνος για 15 MPa, (δ) αδιαβατική θέρμανση με α<sub>h</sub> = 0,60, Q = 460 J/g, c<sub>p</sub> = 1000 J/(kg·K), (ε) στα 5 έτη x<sub>c</sub> = 6,5 mm: αρκεί επικάλυψη 35 mm για 100 έτη; Αρκούν 25 mm;",
+"vimata":[
+{"titlos":"(α) Λόγος και τσιμέντο","html":"f<sub>cm</sub> = 30 + 8 = 38 MPa.<br>w/c = ln(124/38)/ln 14,5 = 0,442, κάτω από το όριο 0,50. Παίρνουμε 0,44.<br>c = 185/0,44 = <b>420 kg/m³</b>, πάνω από τα 320."},
+{"titlos":"(β) Αδρανή","html":"V<sub>s</sub> = 1000 − 185 − 420/3,15 − 20 − 390 = 272 L.<br>Άμμος 272·2,65 = <b>720 kg</b>, χαλίκι 390·2,70 = <b>1053 kg</b>.<br>Πυκνότητα 185 + 420 + 720 + 1053 = <b>2378 kg/m³</b>."},
+{"titlos":"(γ) Αντοχή με τον χρόνο","html":"β<sub>cc</sub>(7) = exp(−0,25) = 0,779, άρα <b>29,6 MPa</b>.<br>Για 15 MPa: β<sub>cc</sub> = 0,395 και t = 28/(1 + 0,930/0,25)² = <b>1,3 ημέρες</b>."},
+{"titlos":"(δ) Θερμότητα","html":"ΔT = 420·0,60·460·10³/(2378·1000) = <b>49 K</b>."},
+{"titlos":"(ε) Ενανθράκωση","html":"k<sub>c</sub> = 6,5/√5 = 2,91 mm/έτος<sup>0,5</sup>. Σε 100 έτη 29,1 mm, κάτω από 35 mm: <b>ικανοποιείται</b>.<br>Με 25 mm: t = (25/2,91)² = <b>74 έτη</b>, δεν ικανοποιείται."},
+{"titlos":"Έλεγχος","html":"Όγκοι: 185 + 133 + 20 + 272 + 390 = 1000 L. Στην καρτέλα «Σύνθεση» βάλτε τα ίδια δεδομένα και συγκρίνετε την αντοχή."}]},
+{"titlos":"Θέμα 20.Θ2: τοίχος με ξύλινο σκελετό (60 λεπτά)","ekfonisi":"Ορθοστάτες C24 45×140 mm ανά 600 mm, ορυκτοβάμβακας 140 mm (0,040), ξύλινη επένδυση 20 mm σε κάθε πλευρά (0,13 W/(m·K) για κάθε ξύλο). Κάθε ορθοστάτης φέρει 10 kN μέσης διάρκειας. Ζητούνται: (α) U στη μόνωση και στον ορθοστάτη, (β) μέσο U και έλεγχος με 0,35, (γ) απώλειες 12 m² με διαφορά 25 K, (δ) έλεγχος ορθοστάτη και έδρασης με k<sub>mod</sub> = 0,80 και γ<sub>M</sub> = 1,3, (ε) μείωση ύψους δύο οριζόντιων ξύλων 45 mm από 18 σε 10 % με S₀ = 7,6 %.",
+"vimata":[
+{"titlos":"(α) Δύο δρόμοι","html":"Κοινές αντιστάσεις: 0,13 + 0,04 + 2·0,020/0,13 = 0,478 m²K/W.<br>Μόνωση: U₁ = 1/(0,478 + 3,50) = <b>0,251</b>.<br>Ορθοστάτης: U₂ = 1/(0,478 + 1,077) = <b>0,643 W/(m²K)</b>."},
+{"titlos":"(β) Μέσος όρος","html":"Ποσοστό ορθοστατών 45/600 = 7,5 %.<br>U = 0,925·0,251 + 0,075·0,643 = <b>0,281 W/(m²K)</b>, κάτω από 0,35."},
+{"titlos":"(γ) Απώλειες","html":"0,281·12·25 = <b>84 W</b>."},
+{"titlos":"(δ) Αντοχή","html":"σ = 10 000/(45·140) = 1,59 MPa.<br>Κατά τις ίνες: 0,80·21/1,3 = 12,9 MPa, <b>επαρκεί</b>.<br>Κάθετα: 0,80·2,5/1,3 = 1,54 MPa, <b>δεν επαρκεί</b> οριακά."},
+{"titlos":"(ε) Ρίκνωση","html":"Δb = 2·45·0,076·(18 − 10)/30 = <b>1,8 mm</b>."},
+{"titlos":"Έλεγχος","html":"Οι ορθοστάτες πιάνουν 7,5 % της επιφάνειας, αλλά προκαλούν 17 % των απωλειών. Λειτουργούν ως θερμογέφυρες."}]}]
+</script>
+<script type="text/plain" id="py"># Κεφ. 20: σύνθεση σκυροδέματος και πρόβλεψη διάρκειας ζωής
+from math import log, sqrt, erfc
+
+# ---- 1. σύνθεση με απόλυτους όγκους, για 1 m3 ----
+def synthesi(fck, wc_max, c_min, W, Vg, aeras=20, rg=2.68, rs=2.64, A=124, B=14.5):
+    fcm = fck + 8                              # MPa, Ευρωκώδικας 2
+    wc = min(log(A/fcm)/log(B), wc_max)        # Abrams ή ανθεκτικότητα
+    c = max(W/wc, c_min)                       # τσιμέντο, kg
+    Vs = 1000 - W - c/3.15 - aeras - Vg        # άμμος, L
+    return wc, c, Vs*rs, Vg*rg
+
+# ---- 2. χρόνος ως την έναρξη διάβρωσης ----
+ETOS = 3.156e7
+t28 = 28*86400
+def Dt(wc, m, t):                              # ολοκλήρωμα του D(t) από 0 ως t, m2
+    D28, t25 = 10**(-12.06 + 2.40*wc), 25*ETOS
+    s = min(t, t25)
+    return D28*t28**m*s**(1 - m)/(1 - m) + D28*(t28/t25)**m*(t - s)
+
+def xloriodi(x, wc, m, Cs=0.60, Cth=0.05):     # x σε mm, C σε % του σκυροδέματος
+    a, b = 0.01*ETOS, 1e4*ETOS
+    for k in range(80):                        # διχοτόμηση στον λογάριθμο του χρόνου
+        t = sqrt(a*b)
+        if Cs*erfc(x*1e-3/(2*sqrt(Dt(wc, m, t)))) < Cth: a = t
+        else: b = t
+    return t/ETOS
+
+def ets(t): return "    >200" if t > 200 else f"{t:8.1f}"
+
+def enanthrakosi(x, k): return (x/k)**2        # k σε mm/έτος^0,5
+
+print("Σύνθεση για 1 m3 (kg)       w/c  τσιμέντο  άμμος  χαλίκι")
+for onoma, fck, wm, cm in (("C20/25, XC1", 20, 0.65, 280), ("C30/37, XC4", 30, 0.50, 320),
+                           ("C35/45, XS3", 35, 0.45, 350), ("C40/50, XS3", 40, 0.45, 350)):
+    wc, c, s, g = synthesi(fck, wm, cm, W=174, Vg=370)
+    print(f"  {onoma:22s} {wc:6.3f} {c:8.0f} {s:7.0f} {g:7.0f}")
+
+print("Έτη ως την έναρξη διάβρωσης")
+print("  επικάλυψη   ενανθράκωση   χλωριόντα w/c 0,40")
+print("     (mm)        k = 2,9    m = 0,20   m = 0,44   ανοξείδωτος")
+for x in (30, 40, 50, 60, 70, 80):
+    print(f"  {x:6d}     {ets(enanthrakosi(x, 2.9))}   {ets(xloriodi(x, 0.40, 0.20))}"
+          f"   {ets(xloriodi(x, 0.40, 0.44))}      {ets(xloriodi(x, 0.40, 0.44, Cth=0.50))}")
+</script>
+<script type="text/plain" id="pyout">Σύνθεση για 1 m3 (kg)       w/c  τσιμέντο  άμμος  χαλίκι
+  C20/25, XC1             0.556      313     889     992
+  C30/37, XC4             0.442      393     821     992
+  C35/45, XS3             0.396      439     783     992
+  C40/50, XS3             0.355      490     740     992
+Έτη ως την έναρξη διάβρωσης
+  επικάλυψη   ενανθράκωση   χλωριόντα w/c 0,40
+     (mm)        k = 2,9    m = 0,20   m = 0,44   ανοξείδωτος
+      30        107.0        0.8        1.1          >200
+      40        190.2        1.6        3.0          >200
+      50         >200        2.7        6.6          >200
+      60         >200        4.3       12.7          >200
+      70         >200        6.3       22.0          >200
+      80         >200        8.8       34.7          >200
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// ---------- κοινά του κεφαλαίου
+const OPT=356; // ελάχιστο Portland της πρόκλησης, από εξαντλητική αναζήτηση στο πλέγμα των ρυθμιστικών
+const erfc=x=>{const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r};
+const rng=(a,b,n=120)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n),tick=(a,n)=>a.map(v=>[v,f(v,n)]);
+function sliders(box,S,fn){const o={},h=document.createElement('div');h.innerHTML=S.map(([i,l,a,b,s,v])=>`<div class="sl"><label for="${i}">${l}</label><output id="${i}o" for="${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`).join('');$(box).prepend(h);
+ const up=()=>{for(const[i,,,,,,F]of S){o[i]=+$(i).value;$(i+'o').textContent=F(o[i])}};for(const[i]of S)$(i).oninput=()=>{up();fn(i)};up();return o}
+const press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[k]===v));
+const u0=(s,n=0)=>v=>f(v,n)+' '+s,say=(id,c,t)=>{const e=$(id);e.className='msg'+(c?' '+c:'');e.innerHTML=t},abr=w=>124/14.5**w;
+// χλωριόντα κατά Life-365
+const ETOS=3.156e7,T28=28*86400,Z05=1.22447,Z50=.148795;
+const Dint=(w,m,y)=>{const D=10**(-12.06+2.4*w),t=y*ETOS,t25=25*ETOS,s=Math.min(t,t25);return D*T28**m*s**(1-m)/(1-m)+D*(T28/t25)**m*(t-s)};
+const life=(x,w,m,z)=>{let a=.001,b=1e6;for(let i=0;i<70;i++){const q=Math.sqrt(a*b);2*z*Math.sqrt(Dint(w,m,q))*1e3<x?a=q:b=q}return a},yrs=y=>y>200?'πάνω από 200 έτη':f(y,1)+' έτη';
+
+// ---------- 1. σύνθεση
+{const s=sliders('sctl',[['sW','Νερό W',130,230,1,205,u0('kg')],['sc','Τσιμέντο c',220,520,2,340,u0('kg')],['sg','Χαλίκι',300,450,5,370,u0('L')],['sa','Αέρας',1,6,.5,2,u0('%',1)]],draw);
+ function draw(){const w=s.sW/s.sc,Vc=s.sc/3.15,Va=10*s.sa,Vs=1000-s.sW-Vc-Va-s.sg,F=abr(w),V=[['χαλίκι',s.sg,'#a58c72'],['άμμος',Vs,'#e7cd9c'],['τσιμέντο',Vc,'#56636f'],['νερό',s.sW,'#7db8de'],['αέρας',Va,'#eef3f6']];
+  let x=10,h='';for(const[t,v,c]of V){const k=v*.62;h+=`<rect x="${x}" y="26" width="${k}" height="62" fill="${c}" stroke="#657982" stroke-width=".7"/>`;if(k>44)h+=`<text x="${x+k/2}" y="18" text-anchor="middle">${t}</text><text x="${x+k/2}" y="62" text-anchor="middle" style="fill:${c==='#56636f'?'#fff':'#173448'}">${f(v,0)}</text>`;x+=k}
+  $('sv').setAttribute('viewBox','0 0 640 100');$('sv').classList.add('plot');$('sv').innerHTML=h;
+  plot('sp',{H:320,xr:[.25,1.05],yr:[0,70],xl:'w/c',yl:'μέση αντοχή (MPa)',xt:tick([.3,.4,.5,.6,.7,.8,.9,1],1),yt:tick([0,10,20,30,40,50,60,70],0),curves:[{d:rng(.25,1.05).map(v=>[v,abr(v)])},{d:[[.25,38],[1.05,38]],c:'#7a8b95',w:1.5,dash:1}],pts:[[w,F,'#E0312F',f(F,1)+' MPa']]});
+  const f0=w/(w+1/3.15);rows('sr',[['w/c',f(w,3)],['Άμμος (ρ = 2,64)',f(Vs*2.64,0)+' kg'],['Χαλίκι (ρ = 2,68)',f(s.sg*2.68,0)+' kg'],['Πυκνότητα',f(s.sW+s.sc+Vs*2.64+s.sg*2.68,0)+' kg/m³'],['Μέση αντοχή',f(F,1)+' MPa'],['Πορώδες πάστας, α = 0,8',f(100*(f0-.88*(1-f0)),0)+' %'],['Θέρμανση, α = 0,75, 460 J/g',f(s.sc*.75*460e3/2.4e6,0)+' K']]);
+  const E=[];if(F<38)E.push('Η αντοχή δεν φτάνει τα 38 MPa. Μειώστε το w/c.');if(w>.5)E.push('Το w/c ξεπερνά το 0,50 της κατηγορίας XC4.');if(s.sc<320)E.push('Το τσιμέντο είναι κάτω από τα 320 kg της XC4.');if(s.sW<165)E.push('Με τόσο λίγο νερό το μείγμα χρειάζεται ισχυρό ρευστοποιητή.');if(Vs/(Vs+s.sg)<.38||Vs/(Vs+s.sg)>.52)E.push('Η άμμος απέχει από το συνηθισμένο 40 ως 50 % των αδρανών.');
+  E.length?say('sm','no',E.join(' ')):say('sm','ok','Σωστή σύνθεση για C30/37 σε XC4. Μπορείτε με λιγότερο τσιμέντο; Κάθε κιλό λιγότερο μειώνει θερμότητα, ρίκνωση και κόστος.')}
+ draw()}
+
+// ---------- 2. ενυδάτωση
+{const c=$('hc'),x=c.getContext('2d'),W=c.width,H=c.height;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ // κόκκοι χωρίς επικάλυψη· το πλήθος που σχεδιάζεται ρυθμίζει το αρχικό κλάσμα τσιμέντου
+ const G=[];for(const[n,a,b]of[[13,30,38],[45,17,24],[1200,5,12]])for(let i=0,k=0;i<n*60&&k<n;i++){const r=a+(b-a)*rnd(),p=[rnd()*W,rnd()*H,r];if(G.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>(q[2]+r+.5)**2)){G.push(p);k++}}
+ for(let i=G.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[G[i],G[j]]=[G[j],G[i]]}
+ const s=sliders('hctl',[['hw','Λόγος w/c',.3,.8,.01,.5,v=>f(v,2)],['ha','Βαθμός ενυδάτωσης α',0,1,.01,.3,v=>f(v,2)]],draw);
+ function draw(){const w=s.hw,am=Math.min(1,w/.42),a=Math.min(s.ha,am),p=w/(w+1/3.15),cap=p-1.1*(1-p)*a,un=(1-p)*(1-a);
+  x.fillStyle='#9ccbe8';x.fillRect(0,0,W,H);const S=[];let A=0;for(const g of G){if(A>=(1-p)*W*H*.92)break;S.push(g);A+=Math.PI*g[2]**2}
+  x.fillStyle='#e9c98a';for(const[X,Y,r]of S){x.beginPath();x.arc(X,Y,r*Math.sqrt(1+1.1*a),0,7);if(a)x.fill()}x.fillStyle='#5a6470';for(const[X,Y,r]of S){x.beginPath();x.arc(X,Y,r*Math.sqrt(1-a),0,7);x.fill()}
+  const top=v=>(1-p)*(1+1.1*v);plot('hp',{H:300,xr:[0,1],yr:[0,1],xl:'βαθμός ενυδάτωσης α',yl:'κλάσμα όγκου',xt:tick([0,.2,.4,.6,.8,1],1),yt:tick([0,.2,.4,.6,.8,1],1),curves:[{d:[[0,0],[0,1],[1,1],[1,0]],c:'none',fill:'#9ccbe8'},{d:[[0,0],[0,top(0)],[am,top(am)],[1,top(am)],[1,0]],c:'none',fill:'#e9c98a'},{d:[[0,0],[0,1-p],[am,(1-p)*(1-am)],[1,(1-p)*(1-am)],[1,0]],c:'none',fill:'#5a6470'}],pts:[[a,top(a)]]});
+  rows('hr',[['Αρχικό νερό φ₀',f(100*p,1)+' %'],['Τριχοειδείς πόροι',f(100*cap,1)+' %'],['Γέλη με τους πόρους της',f(210*(1-p)*a,1)+' %'],['Τσιμέντο που δεν αντέδρασε',f(100*un,1)+' %'],['Μέγιστο α (σφραγισμένη)',f(am,2)]]);
+  if(s.ha>am+1e-9)say('hm','no',`Το νερό τελείωσε. Σε σφραγισμένη πάστα με w/c = ${f(w,2)} η αντίδραση σταματά στο α = ${f(am,2)}.`);else if(cap<.18&&a>.5)say('hm','ok','Λίγοι και μικροί πόροι. Τέτοια πάστα προστατεύει καλά τον οπλισμό.');else say('hm','',cap>.35?'Πολλοί τριχοειδείς πόροι. Νερό και αλάτι περνούν εύκολα. Μεγαλώστε το α με ωρίμανση ή μικρύνετε το w/c.':'Βάλτε w/c = 0,50 και α = 0,80. Θα βρείτε το 27 % του Παραδείγματος 20.3.')}
+ draw()}
+
+// ---------- 3. διάρκεια ζωής
+{const c=$('zc'),x=c.getContext('2d'),W=c.width,H=c.height;let mode=0,on=0;
+ const s=sliders('zctl',[['zw','Λόγος w/c',.3,.6,.01,.4,v=>f(v,2)],['zf','Ιπτάμενη τέφρα',0,50,5,30,u0('%')],['zx','Επικάλυψη',20,90,5,50,u0('mm')],['zt','Έτη',.5,100,.5,3,u0('έτη',1)]],draw);
+ function draw(){press('zm',mode);const m=.2+.4*s.zf/50,L=2*Math.sqrt(Dint(s.zw,m,s.zt))*1e3,C=d=>.6*erfc(d/L),cr=mode?.5:.05,q=C(s.zx),T=life(s.zx,s.zw,m,mode?Z50:Z05),k=W/120;
+  for(let i=0;i<W;i++){const a=C(i/k)/.6;x.fillStyle=`rgb(${205-175*a},${201-90*a},${190+15*a})`;x.fillRect(i,0,1,H)}
+  x.fillStyle='rgba(90,80,70,.28)';let e=5;const R=()=>(e=(e*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){x.beginPath();x.ellipse(R()*W,R()*H,4+R()*15,3+R()*10,R()*3,0,7);x.fill()}
+  const r=8*k,X=s.zx*k+r,bad=s.zt>=T;if(bad){x.strokeStyle='#5b2d10';x.lineWidth=3;x.beginPath();x.moveTo(X-r,H/2);x.lineTo(X*.55,H/2-14);x.lineTo(X*.3,H/2+8);x.lineTo(0,H/2-6);x.stroke();x.fillStyle='#9a4e22';x.beginPath();x.arc(X,H/2,r*1.22,0,7);x.fill()}x.fillStyle=mode?'#c3ced6':'#66727c';x.beginPath();x.arc(X,H/2,r,0,7);x.fill();
+  x.strokeStyle='#173448';x.lineWidth=2;x.beginPath();x.moveTo(1,H-16);x.lineTo(s.zx*k,H-16);x.stroke();x.fillStyle='#173448';x.font='600 17px sans-serif';x.fillText(s.zx+' mm',s.zx*k/2-24,H-24);
+  plot('zp',{H:320,xr:[0,120],yr:[0,.65],xl:'βάθος (mm)',yl:'χλωριόντα (% μάζας)',xt:tick([0,20,40,60,80,100,120],0),yt:tick([0,.1,.2,.3,.4,.5,.6],1),curves:[{d:rng(0,120).map(d=>[d,C(d)])},{d:[[0,cr],[120,cr]],c:'#C62828',w:1.6,dash:1},{d:[[s.zx,0],[s.zx,.65]],c:'#7a8b95',w:1.6,dash:1}],pts:[[s.zx,q,'#E0312F',f(q,3)+' %']]});
+  rows('zr',[['Εκθέτης γήρανσης m',f(m,2)],['Χλωριόντα στον οπλισμό',f(q,3)+' %'],['Κρίσιμη συγκέντρωση',f(cr,2)+' %'],['Έναρξη διάβρωσης',yrs(T)],['Ενανθράκωση στα ίδια έτη (k = 2,8)',f(2.8*Math.sqrt(s.zt),1)+' mm']]);
+  bad?say('zm','no','Τα χλωριόντα έφτασαν την κρίσιμη συγκέντρωση. Η σκουριά πιάνει περισσότερο όγκο και σπάει την επικάλυψη.'):say('zm',s.zt>=50?'ok':'',s.zt>=50?'Πέρασαν τουλάχιστον 50 έτη χωρίς διάβρωση.':`Ο οπλισμός είναι ακόμη προστατευμένος. Απομένουν ${T>200?'πάνω από 200':f(T-s.zt,1)} έτη.`)}
+ function stop(){on=0;$('zgo').textContent='Να περάσουν τα έτη'}function loop(){if(!on)return;if(!$('s-zoi').classList.contains('on'))return stop();const e=$('zt');if(+e.value>=100)return stop();e.value=+e.value+.5;e.oninput();setTimeout(loop,60)}
+ $('zgo').onclick=()=>{if(on)return stop();if(+$('zt').value>=100)$('zt').value=.5;on=1;$('zgo').textContent='Παύση';loop()};document.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.zm;draw()});draw()}
+
+// ---------- 4. ξύλο: κάθε σημείο της διατομής κινείται σε πολικές συντεταγμένες γύρω από την καρδιά του κορμού
+{const v=view('xc',-62,30,2.55);if(v){v.target.set(0,0,0);VIEWS.push(v)}let mode=0;const SP=[[5.6,10.5],[4.8,7.6],[4.3,7.5]];
+ const emc=h=>{const T=20,W=349+1.29*T+.0135*T*T,K=.805+.000736*T-.00000273*T*T,a=6.27-.00938*T-.000303*T*T,b=1.91+.0407*T-.000293*T*T,q=K*h;return 1800/W*(q/(1-q)+(a*q+2*a*b*q*q)/(1+a*q+a*b*q*q))};
+ const s=sliders('xctl',[['xh','Υγρασία αέρα h',10,95,1,50,u0('%')],['xu','Αρχική υγρασία ξύλου u₁',8,30,.5,18,u0('%',1)],['xd','Απόσταση καρδιάς',25,200,5,40,u0('mm')],['xo','Καρδιά προς τα πλάγια',0,200,5,0,u0('mm')]],draw);
+ function draw(){press('xm',mode);const u=Math.min(30,emc(s.xh/100)),k=(Math.min(30,s.xu)-u)/30,[R,Q]=SP[mode],sr=R/100*k,st=Q/100*k,py=s.xo,pz=-s.xd;
+  const map=(y,z,e)=>{const a=y-py,b=z-pz,r=Math.hypot(a,b),t=Math.atan2(a,b),n=(1-e*st)/(1-e*sr);return[py+r*(1-e*sr)*Math.sin(t*n),pz+r*(1-e*sr)*Math.cos(t*n)]};
+  const w=e=>{const A=map(-70,0,e),B=map(70,0,e);return Math.hypot(A[0]-B[0],A[1]-B[1])},A=map(-70,-15,1),B=map(70,-15,1),M=map(0,-15,1),cup=(A[1]+B[1])/2-M[1],db=140-w(1);
+  rows('xr',[['Υγρασία ισορροπίας u₂',f(u,1)+' %'],['Ρίκνωση ακτινικά / εφαπτομενικά',f(100*sr,2)+' / '+f(100*st,2)+' %'],['Αλλαγή πλάτους',f(-db,2).replace('-','−')+' mm'],['Σκέβρωμα (βέλος)',f(Math.abs(cup),2)+' mm']]);
+  Math.abs(k)<.02?say('xm','ok','Το ξύλο είναι σε ισορροπία με τον αέρα. Δεν κουνιέται. Αυτό πετυχαίνουμε όταν το αφήνουμε πρώτα στον χώρο.'):k<0?say('xm','','Το ξύλο παίρνει υγρασία και φουσκώνει. Σε σφιχτό πάτωμα οι σανίδες σπρώχνουν η μία την άλλη.'):s.xo>=120?say('xm','','Οι δακτύλιοι είναι σχεδόν όρθιοι. Το πλάτος αλλάζει λιγότερο και η σανίδα μένει πιο επίπεδη.'):say('xm',Math.abs(cup)>.5?'no':'','Οι δακτύλιοι πάνε να ισιώσουν και η σανίδα γίνεται σκάφη. Στείλτε την καρδιά στα πλάγια.');
+  if(!v)return;const g=new THREE.Group(),N=70,K=18,E=4,sc=.0115,Lx=.95,P=[],C=[],I=[],c1=[.92,.77,.55],c2=[.66,.43,.20];
+  const col=(y,z)=>{const r=Math.hypot(y-py,z-pz),q=(r/7)%1,t=q>.45?Math.min(1,((q-.45)/.5)**2):0;return c1.map((a,i)=>a+(c2[i]-a)*t)};
+  const grid=(n,m,fn)=>{const o=P.length/3;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const[X,y,z]=fn(i/n,j/m),[Y,Z]=map(y,z,E);P.push(X,Y*sc,Z*sc);C.push(...col(y,z))}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=o+i*(m+1)+j;I.push(a,a+m+1,a+1,a+1,a+m+1,a+m+2)}};
+  for(const X of[-Lx,Lx])grid(N*3,K*2,(a,b)=>[X,-70+140*a,-15+30*b]);for(const z of[-15,15])grid(N*3,1,(a,b)=>[-Lx+2*Lx*b,-70+140*a,z]);for(const y of[-70,70])grid(K*2,1,(a,b)=>[-Lx+2*Lx*b,y,-15+30*a]);
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();g.add(new THREE.Mesh(G,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide})));
+  const ed=mat(0xC62828),F=[[-70,-15],[70,-15],[70,15],[-70,15]];for(let i=0;i<4;i++){const a=F[i],b=F[(i+1)%4];rod(g,V(Lx,a[0]*sc,a[1]*sc),V(Lx,b[0]*sc,b[1]*sc),.005,ed)}v.set(g,[['αρχικό σχήμα',[Lx,-15*sc,-.5],'#C62828']])}
+ document.querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.xm;draw()});draw()}
+
+// ---------- 5. τοίχος
+{let zone=1;const LIM=[.55,.45,.4,.35];const s=sliders('tctl',[['td','Πάχος μόνωσης',0,200,5,30,u0('mm')],['tk','Αγωγιμότητα μόνωσης',.02,.06,.001,.036,u0('W/(m·K)',3)],['te','Εξωτερική θερμοκρασία',-15,40,1,0,u0('°C')]],draw);
+ function draw(){press('tz',zone);const Ls=[[20,.8,'#d4dbe0'],[90,.56,'#e9a08f'],[s.td,s.tk,'#f3d77c'],[90,.77,'#e58d7c'],[20,.8,'#d4dbe0']],R=.17+Ls.reduce((a,l)=>a+l[0]/1e3/l[1],0),U=1/R,q=U*(20-s.te),tot=Ls.reduce((a,l)=>a+l[0],0),lo=Math.min(0,s.te)-3,hi=Math.max(20,s.te)+3;
+  let x=0,T=20-q*.13;const D=[[-40,20],[-15,20],[0,T]],cu=[];for(const[d,k,c]of Ls){if(d)cu.push({d:[[x,lo],[x,hi],[x+d,hi],[x+d,lo]],c:'#ffffff',w:1,fill:c});x+=d;T-=q*d/1e3/k;D.push([x,T])}D.push([x+15,s.te],[x+40,s.te]);const Ts=20-q*.13;
+  plot('tp',{xr:[-40,tot+40],yr:[lo,hi],xl:'θέση από μέσα προς τα έξω (mm)',yl:'θερμοκρασία (°C)',xt:tick([0,100,200,300,400].filter(v=>v<tot+30),0),yt:[-15,-10,-5,0,5,10,15,20,25,30,35,40].filter(v=>v>=lo&&v<=hi).map(v=>[v,String(v).replace('-','−')]),curves:[...cu,{d:D,w:3}],pts:[[0,Ts,'#E0312F']]});
+  rows('tr',[['Αντίσταση R',f(R,2)+' m²K/W'],['U',f(U,2)+' W/(m²K)'],['Όριο ζώνης',f(LIM[zone],2)+' W/(m²K)'],['Ροή θερμότητας q',f(q,1).replace('-','−')+' W/m²'],['Εσωτερική επιφάνεια',f(Ts,1)+' °C'],['Απαιτούμενη μόνωση',f(Math.max(0,1e3*s.tk*(1/LIM[zone]-(R-s.td/1e3/s.tk))),0)+' mm']]);
+  U<=LIM[zone]?say('tm','ok','Ο τοίχος ικανοποιεί το όριο της ζώνης.'):say('tm','no',(Ts<9.3?'Στην εσωτερική επιφάνεια θα εμφανιστεί υγρασία, αν ο αέρας έχει σχετική υγρασία 50 %. ':'')+'Το U ξεπερνά το όριο. Προσθέστε μόνωση και δείτε πού πέφτει η θερμοκρασία.')}
+ document.querySelectorAll('[data-tz]').forEach(b=>b.onclick=()=>{zone=+b.dataset.tz;draw()});draw()}
+
+// ---------- 6. πρόκληση
+{let best=0;const s=sliders('qctl',[['qw','Νερό προς συνδετικό',.28,.5,.01,.45,v=>f(v,2)],['qf','Ιπτάμενη τέφρα',0,50,1,0,u0('%')],['qx','Επικάλυψη',40,80,5,50,u0('mm')]],draw);
+ const calc=()=>{const b=170/s.qw,c=b*(1-s.qf/100),m=.2+.4*s.qf/50;return{b,c,m,F:abr(170/(c+.4*(b-c))),T:life(s.qx,s.qw,m,Z05)}};
+ function draw(){const{m}=calc(),L=2*Math.sqrt(Dint(s.qw,m,50))*1e3,C=d=>.6*erfc(d/L);plot('qp',{xr:[0,120],yr:[0,.65],xl:'βάθος (mm)',yl:'χλωριόντα (% μάζας)',xt:tick([0,20,40,60,80,100,120],0),yt:tick([0,.1,.2,.3,.4,.5,.6],1),curves:[{d:rng(0,120).map(d=>[d,C(d)])},{d:[[0,.05],[120,.05]],c:'#C62828',w:1.6,dash:1}],pts:[[s.qx,C(s.qx)]]})}
+ $('qgo').onclick=()=>{const{b,c,F,T}=calc(),E=[];if(T<50)E.push(`Η διάβρωση αρχίζει στα ${f(T,1)} έτη.`);if(F<43)E.push(`Η αντοχή είναι ${f(F,1)} MPa, κάτω από 43.`);if(s.qw>.45)E.push('Νερό προς συνδετικό πάνω από 0,45.');if(s.qf>35)E.push('Τέφρα πάνω από 35 %.');if(s.qx>65)E.push('Επικάλυψη πάνω από 65 mm: οι ρωγμές της ανοίγουν περισσότερο.');
+  if(E.length)say('qm','no','<b>Όχι ακόμη.</b> '+E.join(' '));else{if(!best||c<best)best=c;say('qm','ok',`<b>Σωστό.</b> Τσιμέντο Portland ${f(c,0)} kg/m³. `+(c<OPT+3?'Είναι το ελάχιστο δυνατό.':c<OPT+25?'Πολύ κοντά στο ελάχιστο.':'Γίνεται και με λιγότερο. Τι προσφέρει η τέφρα εκτός από τη μείωση του τσιμέντου;'))}
+  rows('qr',[['Συνδετικό',f(b,0)+' kg/m³'],['Portland',f(c,0)+' kg/m³'],['Μέση αντοχή',f(F,1)+' MPa'],['Έναρξη διάβρωσης',yrs(T)],['Καλύτερο δικό σας',best?f(best,0)+' kg/m³':'–']])};draw()}
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

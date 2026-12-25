@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Σύνθετα υλικά: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Διαδραστικό εργαστήριο σύνθετων υλικών: κανόνας των μιγμάτων, κρίσιμο μήκος ίνας, πολύστρωτη πλάκα, σάντουιτς και πρόκληση για το ελαφρύτερο πάνελ.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Σύνθετα υλικά: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 19 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#migma">Μίγμα</a><a href="#ina">Κρίσιμο μήκος</a><a href="#plaka">Πολύστρωτη</a><a href="#santouits">Σάντουιτς</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}canvas.flat{height:auto;cursor:default;border-radius:10px;touch-action:auto}.cap{font-size:14px;color:var(--mut);margin:6px 0 14px}.stk{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;min-height:30px}.stk span{padding:3px 8px;border-radius:6px;color:#fff;font-weight:700;font-size:14px}</style>
+<section id="s-migma"><h2>Ο κανόνας των μιγμάτων</h2><p>Διαλέξτε ίνα και μήτρα και σύρετε το κλάσμα όγκου των ινών. Βρείτε πόσες ίνες γυαλιού χρειάζονται για να φέρουν το 95&nbsp;% του φορτίου.</p>
+<div class="seg" role="group" aria-label="Ίνα"><button data-mf="0">Γυαλί E</button><button data-mf="1">Άνθρακας</button><button data-mf="2">Αραμίδιο</button></div>
+<div class="seg" role="group" aria-label="Μήτρα"><button data-mm="0">Εποξειδική</button><button data-mm="1">Αλουμίνιο</button></div>
+<div class="two"><div><div class="stage"><canvas id="mc"></canvas><span class="hint">Σύρετε για περιστροφή</span></div><p class="cap">Κύλινδροι: ίνες. Διαφανές κουτί: μήτρα. Οι διάμετροι ακολουθούν το κλάσμα όγκου.</p></div>
+<div id="mctl"><dl id="mr"></dl><p class="msg" id="mm" aria-live="polite"></p></div></div>
+<svg id="mp" role="img" aria-label="Μέτρο ελαστικότητας κατά μήκος και εγκάρσια"></svg><p class="cap">Μπλε: κατά μήκος. Πορτοκαλί: εγκάρσια με Halpin-Tsai. Διακεκομμένη: εγκάρσια με τη σχέση σειράς.</p></section>
+<section id="s-ina"><h2>Σπάει ή ξεκολλά;</h2><p>Η μήτρα έχει ραγίσει ακριβώς στη μέση της ίνας. Κοντύνετε την ίνα και πατήστε «Τραβήξτε». Βρείτε το μήκος όπου αλλάζει η συμπεριφορά.</p>
+<div class="two"><div><svg id="is" role="img" aria-label="Ίνα μέσα στη μήτρα με ρωγμή στη μέση"></svg><p class="cap">Χρώμα ίνας: κόκκινο όπου η τάση πλησιάζει την αντοχή. Το πάχος της είναι μεγεθυμένο.</p>
+<svg id="ip" role="img" aria-label="Τάση κατά μήκος της ίνας"></svg><p class="cap">Μπλε: τάση κατά μήκος της ίνας λίγο πριν την αστοχία. Διακεκομμένη: αντοχή ίνας.</p></div>
+<div id="ictl"><div class="seg"><button class="go" id="igo">Τραβήξτε</button><button id="i0">Από την αρχή</button></div><dl id="ir"></dl><p class="msg" id="im" aria-live="polite"></p></div></div></section>
+<section id="s-plaka"><h2>Η δική σας πολύστρωτη</h2><p>Χτίστε το μισό της στοίβαξης. Το άλλο μισό μπαίνει κατοπτρικά, ώστε η πλάκα να είναι συμμετρική.</p>
+<div class="seg" role="group" aria-label="Υλικό στρώσης"><button data-pm="0">Άνθρακας</button><button data-pm="1">Γυαλί E</button></div>
+<div class="seg" role="group" aria-label="Προσθήκη στρώσης"><button data-pa="0">+ 0°</button><button data-pa="45">+ 45°</button><button data-pa="-45">+ −45°</button><button data-pa="90">+ 90°</button><button id="pu">Αφαίρεση</button></div>
+<div class="stk" id="pk" aria-live="polite"></div>
+<div class="two"><div><div class="stage"><canvas id="pc"></canvas><span class="hint">Σύρετε για περιστροφή</span></div><p class="cap">Οι στρώσεις απομακρύνονται για να φαίνονται οι ίνες. Κάτω βρίσκεται το κατοπτρικό μισό.</p>
+<svg id="pp" role="img" aria-label="Πολικό διάγραμμα του μέτρου της πλάκας"></svg><p class="cap">Μέτρο ελαστικότητας της πλάκας για φόρτιση σε κάθε διεύθυνση. Γκρι: μία διεύθυνση ινών.</p></div>
+<div><dl id="pr"></dl><p class="msg" id="pmsg" aria-live="polite"></p><h3 style="margin-top:14px">Τάσεις στρώσεων για σ<sub>x</sub> = 100 MPa</h3><dl id="pt"></dl><p class="cap">Σε κάθε γραμμή: τάση κατά μήκος, εγκάρσια και διατμητική σε MPa. Το όριο είναι η σ<sub>x</sub> όπου η στρώση αστοχεί κατά Tsai-Hill.</p></div></div></section>
+<section id="s-santouits"><h2>Σάντουιτς: απομακρύνετε τις επιδερμίδες</h2><p>Πάνελ σε δύο στηρίξεις με ομοιόμορφη πίεση. Οι αρχικές τιμές είναι του Παραδείγματος 19.11.</p>
+<div class="seg" role="group" aria-label="Επιδερμίδα"><button data-sm="0">Άνθρακας [0/90]<sub>s</sub></button><button data-sm="1">Γυαλί E [0/90]<sub>s</sub></button><button data-sm="2">Αλουμίνιο</button></div>
+<div class="two"><div><svg id="ss" role="img" aria-label="Παραμορφωμένο πάνελ"></svg><p class="cap">Το βέλος και το πάχος είναι μεγεθυμένα για να φαίνονται.</p><svg id="sp" role="img" aria-label="Βέλος προς πάχος πυρήνα"></svg><p class="cap">Μπλε: συνολικό βέλος. Πορτοκαλί: μόνο από διάτμηση του πυρήνα.</p></div>
+<div id="sctl"><dl id="sr"></dl><p class="msg" id="smsg" aria-live="polite"></p></div></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: το ελαφρύτερο πάνελ</h2><p>Δάπεδο με άνοιγμα 0,80 m και πίεση 2,5 kPa. Διαλέξτε στρώσεις και πυρήνα, και πατήστε «Έλεγχος».</p>
+<div class="seg" role="group" aria-label="Υλικό επιδερμίδων"><button data-qm="0">Άνθρακας</button><button data-qm="1">Γυαλί E</button></div>
+<div class="two"><div><svg id="qp" role="img" aria-label="Βέλος και μάζα της επιλογής σας"></svg><p class="cap">Γαλάζια: οι επιτρεπτές τιμές του βέλους. Κόκκινο σημείο: το πάνελ σας. Γκρι σημεία: όσα έχετε ήδη ελέγξει.</p>
+<div class="msg"><b>Κανόνες.</b> Βέλος το πολύ 2,5 mm. Συνολικό πάχος το πολύ 20 mm. Κάθε επιδερμίδα έχει E<sub>y</sub> τουλάχιστον 25 GPa και G<sub>xy</sub> τουλάχιστον 10 GPa, γιατί το δάπεδο φορτίζεται και στο πλάτος και σε στρέψη. Στρώση 0,13 mm, αφρός H80, κόλλα 0,5 kg/m².</div></div>
+<div id="qctl"><div class="seg"><button class="go" id="qgo">Έλεγχος</button></div><p class="msg" id="qmsg" aria-live="polite">Φύλλο αλουμινίου με το ίδιο βέλος ζυγίζει περίπου 26 kg/m². Ως πού μπορείτε να κατεβείτε;</p><dl id="qr"></dl></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[
+{
+"titlos": "Θέμα 19.Θ1: ράβδος στήριξης αεροσκάφους (60 λεπτά)",
+"ekfonisi": "Σωλήνας άνθρακα με εξωτερική διάμετρο 50 mm, πάχος 3 mm και μήκος 1,20 m φέρει εφελκυσμό 90 kN. Οι ίνες έχουν W<sub>f</sub> = 0,68, ρ<sub>f</sub> = 1,80 g/cm³, E<sub>f</sub> = 230 GPa και η ρητίνη ρ<sub>m</sub> = 1,14 g/cm³, E<sub>m</sub> = 2,4 GPa. Ζητούνται: (α) V<sub>f</sub> και πυκνότητα, (β) E<sub>cl</sub>, επιμήκυνση και ποσοστό φορτίου των ινών, αν είναι παράλληλες στον άξονα, (γ) η επιμήκυνση με ίνες στις 5° (E<sub>cl</sub> = 135, E<sub>ct</sub> = 10, G₁₂ = 5 GPa, ν₁₂ = 0,30), (δ) ο συντελεστής ασφάλειας κατά Tsai-Hill στις 5° με αντοχές 1500, 50 και 70 MPa, (ε) η μάζα της ράβδου και η μάζα χαλύβδινης (200 GPa, 7,87 g/cm³) με ίδια επιμήκυνση με το (γ).",
+"vimata": [
+{
+"titlos": "(α) Κλάσματα",
+"html": "Σε 1 g σύνθετου: 0,68/1,80 = 0,3778 cm³ ίνες και 0,32/1,14 = 0,2807 cm³ ρητίνη.<br>V<sub>f</sub> = 0,3778/0,6585 = <b>0,574</b> και ρ = 1/0,6585 = <b>1,52 g/cm³</b>."
+},
+{
+"titlos": "(β) Ίνες στον άξονα",
+"html": "S = π(50² − 44²)/4 = 443 mm² και σ<sub>x</sub> = 90 000/443 = 203 MPa.<br>E<sub>cl</sub> = 0,574·230 + 0,426·2,4 = <b>133 GPa</b>.<br>ΔL = 203/133 000·1200 = <b>1,83 mm</b>.<br>Οι ίνες φέρουν 0,574·230/133 = <b>99,2 %</b> του φορτίου."
+},
+{
+"titlos": "(γ) Γωνία 5°",
+"html": "1/E<sub>x</sub> = 0,9849/135 + 5,8·10⁻⁵/10 + (1/5 − 0,60/135)·0,00754 = 0,008776.<br>E<sub>x</sub> = <b>114 GPa</b> και ΔL = <b>2,14 mm</b>."
+},
+{
+"titlos": "(δ) Αντοχή",
+"html": "σ<sub>l</sub> = 202, σ<sub>t</sub> = 1,54, τ<sub>lt</sub> = 17,6 MPa.<br>f = (202/1500)² − 202·1,54/1500² + (1,54/50)² + (17,6/70)² = 0,0824.<br>n<sub>s</sub> = 1/√f = <b>3,5</b>."
+},
+{
+"titlos": "(ε) Μάζα",
+"html": "Άνθρακας: 443·10⁻⁶·1,20·1520 = <b>0,81 kg</b>.<br>Χάλυβας με ίδιο ES: S = 443·114/200 = 253 mm², άρα <b>2,4 kg</b>."
+},
+{
+"titlos": "Έλεγχος",
+"html": "Χωρίς τη γωνία ο συντελεστής θα ήταν 1500/203 = 7,4. Οι 5° τον υποδιπλασίασαν, ενώ η δυσκαμψία έπεσε μόνο 16 %. Στην καρτέλα «Μίγμα» βάλτε άνθρακα, εποξειδική και V<sub>f</sub> = 0,57 και επιβεβαιώστε το E<sub>cl</sub>."
+}
+]
+},
+{
+"titlos": "Θέμα 19.Θ2: κάλυμμα κύτους σκάφους (60 λεπτά)",
+"ekfonisi": "Σάντουιτς με δύο επιδερμίδες γυαλιού E [0/90]<sub>s</sub> πάχους 1,0 mm και αφρό PVC H80 πάχους 25 mm. Στρώση: E<sub>cl</sub> = 40, E<sub>ct</sub> = 8, G₁₂ = 4 GPa, ν₁₂ = 0,25, εγκάρσια αντοχή 30 MPa, ρ = 1,90 g/cm³. Αφρός: G<sub>c</sub> = 27 MPa, 80 kg/m³. Άνοιγμα 600 mm, κεντρικό φορτίο 3,0 kN ανά μέτρο πλάτους. Ζητούνται: (α) Q₁₁, Q₂₂, Q₁₂ και E<sub>x</sub> της επιδερμίδας, (β) D<sub>s</sub> και μάζα ανά m² χωρίς κόλλα, (γ) το βέλος στη μέση, (δ) το φορτίο που ραγίζει τις στρώσεις των 90° στην εφελκυόμενη επιδερμίδα, (ε) πάχος και μάζα χαλύβδινου ελάσματος με ίδια δυσκαμψία.",
+"vimata": [
+{
+"titlos": "(α) Επιδερμίδα",
+"html": "ν₂₁ = 0,25·8/40 = 0,05 και 1 − ν₁₂ν₂₁ = 0,9875.<br>Q₁₁ = <b>40,5</b>, Q₂₂ = <b>8,10</b>, Q₁₂ = <b>2,03 GPa</b>.<br>A₁₁/h = (40,5 + 8,10)/2 = 24,3 και E<sub>x</sub> = 24,3 − 2,03²/24,3 = <b>24,1 GPa</b>."
+},
+{
+"titlos": "(β) Δυσκαμψία και μάζα",
+"html": "d<sub>s</sub> = 26 mm.<br>D<sub>s</sub> = 24 100·1,0·26²/2 = 8,15·10⁶ N·mm = <b>8150 N·m</b>.<br>m = 2·1,90 + 0,025·80 = <b>5,8 kg/m²</b>."
+},
+{
+"titlos": "(γ) Βέλος",
+"html": "Κάμψη: 3,0·600³/(48·8,15·10⁶) = 1,66 mm. Διάτμηση πυρήνα: 3,0·600/(4·27·26) = 0,64 mm.<br>w = <b>2,30 mm</b>."
+},
+{
+"titlos": "(δ) Πρώτη ρωγμή",
+"html": "M = PL/4 = 450 N·mm/mm και σ<sub>s</sub> = 450/(1,0·26) = 17,3 MPa.<br>ε<sub>x</sub> = 7,18·10⁻⁴ και ε<sub>y</sub> = −0,60·10⁻⁴.<br>Στις 90°: σ<sub>t</sub> = 8100·7,18·10⁻⁴ − 2030·0,60·10⁻⁴ = 5,7 MPa.<br>P = 3,0·30/5,7 = <b>16 kN/m</b>."
+},
+{
+"titlos": "(ε) Χάλυβας",
+"html": "t = (12·8,15·10⁶/200 000)<sup>1/3</sup> = <b>7,9 mm</b> και μάζα <b>62 kg/m²</b>."
+},
+{
+"titlos": "Έλεγχος",
+"html": "Οι στρώσεις 0° έχουν 28,9 MPa. Ο μέσος όρος (28,9 + 5,7)/2 = 17,3 MPa συμφωνεί με τη σ<sub>s</sub>. Στο φορτίο της ρωγμής ο πυρήνας έχει 0,31 MPa, κάτω από την αντοχή των 0,95 MPa. Άρα πρώτα ραγίζει η επιδερμίδα."
+}
+]
+}
+]</script>
+<script type="text/plain" id="py"># Κεφ. 19: ελασμένη πλάκα από στρώσεις με ίνες (συμμετρική, φορτία στο επίπεδο)
+from math import cos, sin, radians, sqrt
+
+def Q(El, Et, G, nu):                   # δυσκαμψία στρώσης στους άξονές της, GPa
+    d = 1 - nu*nu*Et/El
+    return El/d, Et/d, nu*Et/d, G       # Q11, Q22, Q12, Q66
+
+def Qbar(q, th):                        # η ίδια στρώση, στραμμένη κατά th μοίρες
+    a, b, e, g = q
+    c, s = cos(radians(th)), sin(radians(th))
+    m = c*c*s*s
+    q11 = a*c**4 + b*s**4 + 2*(e + 2*g)*m
+    q22 = a*s**4 + b*c**4 + 2*(e + 2*g)*m
+    q12 = (a + b - 4*g)*m + e*(c**4 + s**4)
+    q66 = (a + b - 2*e - 2*g)*m + g*(c**4 + s**4)
+    q16 = (a - e - 2*g)*c**3*s - (b - e - 2*g)*c*s**3
+    q26 = (a - e - 2*g)*c*s**3 - (b - e - 2*g)*c**3*s
+    return [[q11, q12, q16], [q12, q22, q26], [q16, q26, q66]]
+
+def inv(M):                             # αντίστροφος 3x3 με Gauss-Jordan
+    A = [list(M[i]) + [float(i == j) for j in range(3)] for i in range(3)]
+    for i in range(3):
+        p = A[i][i]; A[i] = [x/p for x in A[i]]
+        for k in range(3):
+            if k != i:
+                f = A[k][i]; A[k] = [x - f*y for x, y in zip(A[k], A[i])]
+    return [r[3:] for r in A]
+
+def plate(q, layup):                    # μέση δυσκαμψία A/h και σταθερές της πλάκας
+    n = len(layup)
+    B = [[sum(Qbar(q, t)[i][j] for t in layup)/n for j in range(3)] for i in range(3)]
+    a = inv(B)
+    return a, 1/a[0][0], 1/a[1][1], 1/a[2][2], -a[0][1]/a[0][0]
+
+def local(q, a, th, sx):                # τάσεις στρώσης (κατά l, κατά t, διάτμηση)
+    ex, ey, g = (a[i][0]*sx for i in range(3))
+    c, s = cos(radians(th)), sin(radians(th))
+    el = ex*c*c + ey*s*s + g*c*s
+    et = ex*s*s + ey*c*c - g*c*s
+    gl = 2*(ey - ex)*c*s + g*(c*c - s*s)
+    return q[0]*el + q[2]*et, q[2]*el + q[1]*et, q[3]*gl
+
+def tsaihill(s, X, Xc, Y, Yc, S):       # δείκτης αστοχίας, 1 στην αστοχία
+    l, t, u = s
+    X = X if l >= 0 else Xc
+    Y = Y if t >= 0 else Yc
+    return (l/X)**2 - l*t/X**2 + (t/Y)**2 + (u/S)**2
+
+CF = Q(135, 10, 5, 0.30)                # άνθρακας-εποξειδική, V_f = 0,60
+STR = (1500, 1200, 50, 250, 70)         # αντοχές σε MPa
+print("Q11 Q22 Q12 Q66:", *(f"{x:.2f}" for x in CF), "GPa")
+print("1. Μία διεύθυνση ινών")
+for t in (0, 5, 10, 20, 30, 45, 60, 90):
+    a, Ex, *_ = plate(CF, [t])
+    print(f"  {t:2d} μοίρες: Ex = {Ex:6.1f} GPa")
+print("2. Πλάκες: Ex, Ey, Gxy (GPa), νxy")
+L = {"[0]8": [0]*8, "[0/90]2s": [0, 90, 0, 90, 90, 0, 90, 0],
+     "[45/-45]2s": [45, -45, 45, -45, -45, 45, -45, 45],
+     "[0/45/-45/90]s": [0, 45, -45, 90, 90, -45, 45, 0],
+     "[0/45/0/-45]s": [0, 45, 0, -45, -45, 0, 45, 0]}
+for k, v in L.items():
+    a, Ex, Ey, G, nu = plate(CF, v)
+    print(f"  {k:15s}{Ex:7.1f}{Ey:7.1f}{G:7.1f}{nu:7.3f}")
+print("3. [0/45/-45/90]s με σx = 100 MPa")
+a, *_ = plate(CF, L["[0/45/-45/90]s"])
+for t in (0, 45, -45, 90):
+    s = local(CF, a, t, 100)
+    print(f"  {t:3d}: " + " ".join(f"{x:7.1f}" for x in s)
+          + f"   πρώτη αστοχία {100/sqrt(tsaihill(s, *STR)):5.0f} MPa")
+</script>
+<script type="text/plain" id="pyout">Q11 Q22 Q12 Q66: 135.91 10.07 3.02 5.00 GPa
+1. Μία διεύθυνση ινών
+   0 μοίρες: Ex =  135.0 GPa
+   5 μοίρες: Ex =  114.0 GPa
+  10 μοίρες: Ex =   78.3 GPa
+  20 μοίρες: Ex =   36.6 GPa
+  30 μοίρες: Ex =   21.2 GPa
+  45 μοίρες: Ex =   13.2 GPa
+  60 μοίρες: Ex =   10.7 GPa
+  90 μοίρες: Ex =   10.0 GPa
+2. Πλάκες: Ex, Ey, Gxy (GPa), νxy
+  [0]8             135.0   10.0    5.0  0.300
+  [0/90]2s          72.9   72.9    5.0  0.041
+  [45/-45]2s        17.7   17.7   35.0  0.767
+  [0/45/-45/90]s    52.4   52.4   20.0  0.311
+  [0/45/0/-45]s     77.2   22.9   20.0  0.679
+3. [0/45/-45/90]s με σx = 100 MPa
+    0:   257.6    -0.2     0.0   πρώτη αστοχία   582 MPa
+   45:    91.4     8.6   -12.5   πρώτη αστοχία   392 MPa
+  -45:    91.4     8.6    12.5   πρώτη αστοχία   392 MPa
+   90:   -74.8    17.4    -0.0   πρώτη αστοχία   282 MPa
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// ---------- κοινά του κεφαλαίου
+const rng=(a,b,n=120)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n),tick=(a,n)=>a.map(v=>[v,f(v,n)]),f3=x=>{const a=Math.abs(x);return f(x,a>=100?0:a>=10?1:2)};
+// ρυθμιστικά: [id, ετικέτα, από, έως, βήμα, αρχή, μορφή]
+function sliders(box,S,fn){const o={},h=document.createElement('div');h.innerHTML=S.map(([i,l,a,b,s,v])=>`<div class="sl"><label for="${i}">${l}</label><output id="${i}o" for="${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`).join('');$(box).prepend(h);
+ const up=()=>{for(const[i,,,,,,F]of S){o[i]=+$(i).value;$(i+'o').textContent=F(o[i])}};for(const[i]of S)$(i).oninput=()=>{up();fn(i)};up();return o}
+const press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[k]===v)),pick=(k,fn)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>fn(+b.dataset[k])),say=(id,c,t)=>{const e=$(id);e.className='msg'+(c?' '+c:'');e.innerHTML=t},an=a=>(a<0?'−':'')+Math.abs(a)+'°';
+// στρώσεις του Πίνακα 19.2: El, Et, G, ν, πυκνότητα, αντοχές
+const PLY=[{n:'άνθρακας',e:[135,10,5,.3],r:1.6,s:[1500,1200,50,250,70],c:0x39434b},{n:'γυαλί E',e:[40,8,4,.25],r:1.9,s:[1000,600,30,110,40],c:0xbfe0d2}];
+const Qm=([a,b,g,n])=>{const d=1-n*n*b/a;return[a/d,b/d,n*b/d,g]};
+const Qb=(q,th)=>{const c=Math.cos(th*Math.PI/180),s=Math.sin(th*Math.PI/180),[a,b,e,g]=q,m=c*c*s*s;return[a*c**4+b*s**4+2*(e+2*g)*m,(a+b-4*g)*m+e*(c**4+s**4),(a-e-2*g)*c**3*s-(b-e-2*g)*c*s**3,a*s**4+b*c**4+2*(e+2*g)*m,(a-e-2*g)*c*s**3-(b-e-2*g)*c**3*s,(a+b-2*e-2*g)*m+g*(c**4+s**4)]}; // 11 12 16 22 26 66
+const inv=([a,b,c,d,e,g])=>{const D=a*(d*g-e*e)-b*(b*g-c*e)+c*(b*e-c*d);return[(d*g-e*e)/D,(c*e-b*g)/D,(b*e-c*d)/D,(a*g-c*c)/D,(b*c-a*e)/D,(a*d-b*b)/D]};
+function lamin(q,L,off=0){const A=[0,0,0,0,0,0];for(const t of L)Qb(q,t-off).forEach((v,i)=>A[i]+=v/L.length);const a=inv(A);return{a,Ex:1/a[0],Ey:1/a[3],G:1/a[5],nu:-a[1]/a[0]}}
+const local=(q,a,th,sx)=>{const x=a[0]*sx,y=a[1]*sx,g=a[2]*sx,c=Math.cos(th*Math.PI/180),s=Math.sin(th*Math.PI/180),l=x*c*c+y*s*s+g*c*s,t=x*s*s+y*c*c-g*c*s,h=2*(y-x)*c*s+g*(c*c-s*s);return[q[0]*l+q[2]*t,q[2]*l+q[1]*t,q[3]*h]};
+const hill=([l,t,u],[X,Xc,Y,Yc,S])=>{const x=l>=0?X:Xc,y=t>=0?Y:Yc;return(l/x)**2-l*t/x**2+(t/y)**2+(u/S)**2};
+const ACOL={0:'#C62828',45:'#1F6FD1','-45':'#6A3FA0',90:'#2E7D32'};
+
+// ---------- 1. κανόνας των μιγμάτων
+{const F=[['Γυαλί E',72.5,2.58,0xbfe0d2],['Άνθρακας',230,1.8,0x39434b],['Αραμίδιο',131,1.44,0xe0b030]],M=[['Εποξειδική',2.4,1.14,0xf0d28c],['Αλουμίνιο',70,2.7,0xb4bfc6]];let i=0,j=0;const v=view('mc',35,24,2.1);VIEWS.push(v);
+ const s=sliders('mctl',[['mv','Κλάσμα όγκου ινών V<sub>f</sub>',0,.7,.01,.45,x=>f(x,2)]],draw);
+ function draw(){const V_=s.mv,[,Ef,rf,cf]=F[i],[,Em,rm,cm]=M[j],El=x=>x*Ef+(1-x)*Em,Es=x=>1/(x/Ef+(1-x)/Em),n=(Ef/Em-1)/(Ef/Em+2),Et=x=>Em*(1+2*n*x)/(1-n*x),rho=V_*rf+(1-V_)*rm,sh=V_*Ef/El(V_),top=Ef>200?200:Ef>100?120:80;
+  press('mf',i);press('mm',j);
+  plot('mp',{H:340,xr:[0,.7],yr:[0,top],xl:'κλάσμα όγκου ινών',yl:'E (GPa)',xt:tick([0,.1,.2,.3,.4,.5,.6,.7],1),yt:rng(0,top,4).map(x=>[x,f(x,0)]),curves:[{d:rng(0,.7).map(x=>[x,El(x)])},{d:rng(0,.7).map(x=>[x,Et(x)]),c:'#E08A1E'},{d:rng(0,.7).map(x=>[x,Es(x)]),c:'#E08A1E',w:1.5,dash:1}],pts:[[V_,El(V_)],[V_,Et(V_),'#E08A1E']]});
+  rows('mr',[['Κατά μήκος E<sub>cl</sub>',f3(El(V_))+' GPa'],['Εγκάρσια, Halpin-Tsai',f3(Et(V_))+' GPa'],['Εγκάρσια, σχέση σειράς',f3(Es(V_))+' GPa'],['Πυκνότητα',f(rho,2)+' g/cm³'],['Κλάσμα μάζας W<sub>f</sub>',f(V_*rf/rho,2)],['Ειδική δυσκαμψία E<sub>cl</sub>/ρ',f3(El(V_)/rho)],['Φορτίο στις ίνες',f(100*sh,1)+' %']]);
+  if(j===1&&Ef<100)say('mm','','Η ίνα γυαλιού έχει σχεδόν ίδιο μέτρο με το αλουμίνιο. Η ενίσχυση δεν προσφέρει δυσκαμψία.');else if(i===0&&j===0&&Math.abs(sh-.95)<.004)say('mm','ok','Σωστά: με λιγότερες από τις μισές ίνες το 95 % του φορτίου περνά από αυτές.');else if(i)say('mm','','Ο άνθρακας και το αραμίδιο είναι πολύ πιο μαλακά εγκάρσια στην ίνα. Οι δύο εγκάρσιες τιμές είναι εδώ υπερεκτίμηση.');else say('mm','','Οι ίνες παίρνουν πολύ περισσότερο φορτίο από το μερίδιό τους στον όγκο.');
+  if(!v)return;const g=new THREE.Group(),R=Math.sqrt(V_*Math.sqrt(3)/(2*Math.PI)),p=.34,w=2.5*p,hh=2*p*Math.sqrt(3)/2,L=1.05,mm=mat(cm,{transparent:true,opacity:.35,depthWrite:false}),mf=mat(cf);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(L,w,3*p*Math.sqrt(3)/2),mm);b.position.set(.5,.5,.5);b.renderOrder=2;g.add(b);
+  if(V_>0)for(let k=0;k<3;k++)for(let q=0;q<2+(k%2?0:0);q++)rod(g,V(.5-L/2-.12,.5+(q-.5)*p+(k%2?.25:-.25)*p,.5+(k-1)*hh/2),V(.5+L/2+.12,.5+(q-.5)*p+(k%2?.25:-.25)*p,.5+(k-1)*hh/2),R*p,mf);
+  v.set(g,[])}
+ pick('mf',k=>{i=k;draw()});pick('mm',k=>{j=k;draw()});draw()}
+
+// ---------- 2. κρίσιμο μήκος
+{let u=0,on=0;const s=sliders('ictl',[['il','Μήκος ίνας l',.1,3,.02,1.5,x=>f(x,2)+' mm'],['it','Αντοχή διεπιφάνειας τ<sub>c</sub>',10,80,.1,50.7,x=>f(x,1)+' MPa'],['id','Διάμετρος d<sub>f</sub>',6,20,.1,16.8,x=>f(x,1)+' μm'],['ix','Αντοχή ίνας σ<sub>f</sub>*',1500,4200,10,3180,x=>f(x,0)+' MPa']],()=>{stop();u=0;draw()});
+ const mix=(a,b,t)=>'rgb('+a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join()+')';
+ function draw(){const l=s.il,d=s.id/1e3,lc=s.ix*d/2/s.it,brk=l>=lc,pk=brk?s.ix:2*s.it*l/d,av=brk?s.ix*(1-lc/2/l):s.it*l/d,sg=z=>Math.min(pk,4*s.it*Math.min(z,l-z)/d);
+  const top=Math.ceil(Math.max(s.ix*1.15)/1000)*1000;
+  plot('ip',{H:260,xr:[-1.6,1.6],yr:[0,top],xl:'θέση από τη ρωγμή (mm)',yl:'τάση ίνας (MPa)',xt:[-1.5,-1,-.5,0,.5,1,1.5].map(x=>[x,f(x,1).replace('-','−')]),yt:rng(0,top,4).map(x=>[x,f(x,0)]),curves:[{d:rng(0,l,200).map(z=>[z-l/2,sg(z)])},{d:[[-1.6,s.ix],[1.6,s.ix]],c:'#C62828',w:1.5,dash:1}],pts:[]});
+  // σχήμα: δύο μισά μήτρας που απομακρύνονται κατά 2g, 180 μονάδες ανά mm
+  const k=180,W=640,c=W/2,g=u*Math.max(26,.62*l/2*k),gg=Math.min(g,60),hf=9,H=150,y=H/2,N=60;let q='';
+  for(const m of[-1,1])q+=`<rect x="${m<0?0:c+gg}" y="22" width="${c-gg}" height="${H-44}" fill="#F3E3BC" stroke="#C9A24A"/>`;
+  const seg=(z0,z1,dx,rel)=>{for(let n=0;n<N;n++){const a=z0+(z1-z0)*n/N,b=(z1-z0)/N,t=rel?0:Math.min(1,sg(a+b/2)/s.ix);q+=`<rect x="${(c+(a-l/2)*k+dx).toFixed(1)}" y="${y-hf}" width="${(b*k+.6).toFixed(1)}" height="${2*hf}" fill="${mix([70,84,94],[224,49,47],t**2)}"/>`}};
+  if(u===0)seg(0,l,0,0);else if(brk){seg(0,l/2,-gg,1);seg(l/2,l,gg,1)}else{q+=`<rect x="${c+gg}" y="${y-hf}" width="${(l/2*k).toFixed(1)}" height="${2*hf}" fill="#fff" stroke="#C9A24A"/>`;seg(0,l,-gg,1)}
+  if(u===0)q+=`<line x1="${c}" x2="${c}" y1="22" y2="${H-22}" stroke="#C62828" stroke-width="2"/>`;
+  q+=`<text x="8" y="14" font-size="13" fill="#5b6b75">μήτρα</text><text x="${c}" y="14" text-anchor="middle" font-size="13" fill="#C62828">ρωγμή</text>`;const e=$('is');e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=q;
+  rows('ir',[['Κρίσιμο μήκος l<sub>c</sub>',f(lc,3)+' mm'],['Μέγιστη τάση ίνας',f(pk,0)+' MPa'],['Μέση τάση ως προς αντοχή',f(100*av/s.ix,1)+' %'],['Για συνεχή ίνα, 15 l<sub>c</sub>',f(15*lc,1)+' mm']]);
+  if(u<1)say('im','',u?'Τραβάμε…':'Τι περιμένετε να συμβεί; Αποφασίστε πριν πατήσετε το κουμπί.');else if(Math.abs(l/lc-1)<.06)say('im','ok','Βρήκατε το όριο. Εδώ η ίνα μόλις προλαβαίνει να φτάσει την αντοχή της στη μέση.');else say('im','',brk?'Η ίνα έσπασε. Η διεπιφάνεια μετέφερε αρκετό φορτίο και αξιοποιήθηκε η αντοχή της.':'Η ίνα ξεκόλλησε και βγήκε ολόκληρη. Η τριβή απορροφά ενέργεια, άρα το υλικό γίνεται ανθεκτικότερο αλλά πιο αδύναμο.')}
+ function stop(){on=0}function go(t0){on=1;const step=t=>{if(!on)return;u=Math.min(1,(t-t0)/900);draw();if(u<1)requestAnimationFrame(step);else on=0};requestAnimationFrame(step)}
+ $('igo').onclick=()=>{u=0;matchMedia('(prefers-reduced-motion: reduce)').matches?(u=1,draw()):go(performance.now())};$('i0').onclick=()=>{stop();u=0;draw()};draw()}
+
+// ---------- 3. πολύστρωτη
+{let m=0,L=[0,45,-45,90];const v=view('pc',-52,28,1.95);VIEWS.push(v);
+ function draw(){press('pm',m);const P=PLY[m],q=Qm(P.e),full=[...L,...[...L].reverse()],r=lamin(q,full),bal=L.filter(t=>t===45).length===L.filter(t=>t===-45).length;
+  $('pk').innerHTML=L.map(t=>`<span style="background:${ACOL[t]}">${an(t)}</span>`).join('')+'<b style="align-self:center">συμμετρικά</b>';$('pu').disabled=L.length<2;document.querySelectorAll('[data-pa]').forEach(b=>b.disabled=L.length>=8);
+  rows('pr',[['Στρώσεις',full.length],['Πάχος με 0,13 mm ανά στρώση',f(full.length*.13,2)+' mm'],['E<sub>x</sub>',f(r.Ex,1)+' GPa'],['E<sub>y</sub>',f(r.Ey,1)+' GPa'],['G<sub>xy</sub>',f(r.G,1)+' GPa'],['ν<sub>xy</sub>',f(r.nu,3)]]);
+  let mn=[1e9,0];const S=[...new Set(L)].map(t=>{const z=local(q,r.a,t,100),x=100/Math.sqrt(hill(z,P.s));if(x<mn[0])mn=[x,t];return[an(t),z.map(k=>(Math.abs(k)<.05?0:k)).map(k=>f(k,1).replace('-','−')).join(' · ')+'<br>όριο '+f(x,0)+' MPa']});rows('pt',S);
+  const e=rng(0,360,120).map(a=>[a,lamin(q,full,a).Ex]),mx=Math.max(...e.map(z=>z[1])),me=Math.min(...e.map(z=>z[1]));
+  say('pmsg',!bal?'no':mx/me<1.01?'ok':'',(!bal?'Οι +45° και −45° δεν είναι ίσες σε πλήθος. Η πλάκα στρεβλώνει όταν την τραβάμε. ':mx/me<1.01?'Οιονεί ισότροπη: ίδιο μέτρο σε κάθε διεύθυνση. ':'Το μέτρο αλλάζει από '+f(me,1)+' ως '+f(mx,1)+' GPa ανάλογα με τη διεύθυνση. ')+'Πρώτη αστοχεί η στρώση των '+an(mn[1])+' στα '+f(mn[0],0)+' MPa.');
+  const T=P.e[0]>100?150:45,R=165,c=200,X=(a,E)=>[(c+R*E/T*Math.cos(a*Math.PI/180)).toFixed(1),(c-R*E/T*Math.sin(a*Math.PI/180)).toFixed(1)].join();let z='';for(const k of[1,2,3])z+=`<circle cx="${c}" cy="${c}" r="${R*k/3}" fill="none" class="gr"/><text x="${c+4}" y="${c-R*k/3-3}">${T*k/3} GPa</text>`;for(const a of[0,45,90,135])z+=`<line class="gr" x1="${X(a,T).split(',')[0]}" y1="${X(a,T).split(',')[1]}" x2="${X(a+180,T).split(',')[0]}" y2="${X(a+180,T).split(',')[1]}"/>`;
+  z+=`<text x="${c+R+6}" y="${c+4}">0°</text><text x="${c}" y="${c+R+16}" text-anchor="middle">270°</text><polygon points="${rng(0,360,240).map(a=>X(a,lamin(q,[0],a).Ex)).join(' ')}" fill="none" stroke="#8a99a3" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="${e.map(([a,E])=>X(a,E)).join(' ')}" fill="rgba(31,111,209,.15)" stroke="#1F6FD1" stroke-width="2.5"/>`;const o=$('pp');o.setAttribute('viewBox','0 0 400 400');o.classList.add('plot');o.style.maxWidth='420px';o.style.margin='0 auto';o.style.display='block';o.innerHTML=z;
+  if(!v)return;const g=new THREE.Group(),n=full.length,gap=Math.min(.16,1.05/n),h=gap*.45,mm=mat(m?0xe9f3ee:0x9aa7b0);full.forEach((t,k)=>{const zc=.5+((n-1)/2-k)*gap,b=new THREE.Mesh(new THREE.BoxGeometry(1,1,h),mm);b.position.set(.5,.5,zc);g.add(b);const fm=mat(new THREE.Color(ACOL[t]).getHex()),a=t*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);
+    for(let j=-9;j<=9;j++){const o=j*.085,px=-dy*o,py=dx*o;let lo=-9,hi=9;for(const[p,d]of[[px,dx],[py,dy]]){if(Math.abs(d)<1e-6){if(Math.abs(p)>.5)hi=lo;continue}const A=(-.5-p)/d,B=(.5-p)/d;lo=Math.max(lo,Math.min(A,B));hi=Math.min(hi,Math.max(A,B))}if(hi-lo>.03)rod(g,V(.5+px+lo*dx,.5+py+lo*dy,zc+h/2),V(.5+px+hi*dx,.5+py+hi*dy,zc+h/2),.012,fm)}});
+  arrow(g,V(1.06,.5,.5),V(1.36,.5,.5),.018,mat(0xE0312F));arrow(g,V(-.06,.5,.5),V(-.36,.5,.5),.018,mat(0xE0312F));v.set(g,[['σx',[1.5,.5,.62],'#C62828']])}
+ pick('pm',k=>{m=k;draw()});pick('pa',t=>{if(L.length<8)L.push(t);draw()});$('pu').onclick=()=>{if(L.length>1)L.pop();draw()};draw()}
+
+// ---------- 4. σάντουιτς
+{const K=[[72.9,1.6],[24.1,1.9],[70,2.7]];let i=0;const s=sliders('sctl',[['sh','Πάχος πυρήνα h<sub>c</sub>',3,40,1,15,x=>f(x,0)+' mm'],['sf','Πάχος επιδερμίδας t<sub>f</sub>',.26,2.08,.26,.52,x=>f(x,2)+' mm'],['sl','Άνοιγμα L',.3,1.5,.05,.8,x=>f(x,2)+' m'],['sq','Πίεση q',.5,10,.5,2.5,x=>f(x,1)+' kPa']],draw);
+ function calc(h){const[E,r]=K[i],t=s.sf,d=h+t,D=E*1e3*t*d*d/2,q=s.sq/1e3,L=s.sl*1e3;return{d,D,b:5*q*L**4/384/D,c:q*L*L/8/27/d,sg:q*L*L/8/t/d,ta:q*L/2/d,m:2*t*r+.08*h+.5}}
+ function draw(){press('sm',i);const o=calc(s.sh),w=o.b+o.c,L=s.sl*1e3,tA=Math.cbrt(12*o.D/70000),top0=calc(3),mxw=Math.min(top0.b+top0.c,8*w),top=[1,2,5,10,20,50,100,200,500,1000,5000].find(x=>x>=mxw)||1e4;
+  plot('sp',{H:270,xr:[3,40],yr:[0,top],xl:'πάχος πυρήνα (mm)',yl:'βέλος (mm)',xt:[5,10,15,20,25,30,35,40].map(x=>[x,x]),yt:rng(0,top,5).map(x=>[x,f(x,top<5?1:0)]),curves:[{d:rng(3,40,148).map(h=>[h,calc(h).b+calc(h).c])},{d:rng(3,40,148).map(h=>[h,calc(h).c]),c:'#E08A1E'}],pts:[[s.sh,w,'#E0312F',f(w,2)+' mm']]});
+  const W=640,x0=60,x1=580,T=Math.max(6,s.sf*9),C=s.sh*2.4,dy=Math.min(60,w*6),y0=46,Y=x=>{const z=(x-x0)/(x1-x0);return dy*Math.sin(Math.PI*z)},line=(o,r)=>{const p=rng(x0,x1,40).map(x=>[x.toFixed(1),(y0+o+Y(x)).toFixed(1)].join());return(r?p.reverse():p).join(' ')},band=(a,b,c)=>`<polygon points="${line(a)} ${line(b,1)}" fill="${c}"/>`,H=y0+2*T+C+Math.max(dy,30)+14,cs=['#39434b','#8fc4ae','#9aa7b0'][i];
+  let q=band(0,T,cs)+band(T,T+C,'#F0D28C')+band(T+C,2*T+C,cs);for(let x=90;x<=550;x+=46)q+=`<path d="M${x} 8V${y0-6+Y(x)}M${x-4} ${y0-14+Y(x)}L${x} ${y0-6+Y(x)}L${x+4} ${y0-14+Y(x)}" stroke="#1F6FD1" fill="none" stroke-width="2"/>`;for(const x of[x0,x1])q+=`<path d="M${x} ${y0+2*T+C}l-12 22h24z" fill="#173448"/>`;
+  const e=$('ss');e.setAttribute('viewBox',`0 0 ${W} ${H.toFixed(0)}`);e.classList.add('plot');e.innerHTML=q;
+  rows('sr',[['Δυσκαμψία D<sub>s</sub>',f(o.D/1e3,0)+' N·m'],['Μάζα',f(o.m,2)+' kg/m²'],['Βέλος',f(w,2)+' mm, L/'+f(L/w,0)],['Μέρος από διάτμηση',f(100*o.c/w,0)+' %'],['Τάση επιδερμίδας',f(o.sg,1)+' MPa'],['Διάτμηση πυρήνα',f(o.ta,3)+' MPa'],['Αλουμίνιο ίδιας δυσκαμψίας',f(tA,1)+' mm, '+f(tA*2.7,1)+' kg/m²']]);
+  if(o.ta>.95)say('smsg','no','Ο αφρός κόβεται: η διάτμηση ξεπερνά τα 0,95 MPa.');else if(w>L/50)say('smsg','no','Το βέλος είναι μεγάλο για ένα δάπεδο. Δοκιμάστε παχύτερο πυρήνα πριν βάλετε παχύτερες επιδερμίδες.');else if(o.c/w>.4)say('smsg','','Σχεδόν μισό βέλος έρχεται από τον πυρήνα. Εδώ βοηθά πιο δύσκαμπτος αφρός, όχι καλύτερη επιδερμίδα.');else say('smsg','','Διπλασιάστε τον πυρήνα και συγκρίνετε: η δυσκαμψία σχεδόν τετραπλασιάζεται και η μάζα αυξάνεται λίγο.')}
+ pick('sm',k=>{i=k;draw()});draw()}
+
+// ---------- 5. πρόκληση
+{let m=0;const done=[],s=sliders('qctl',[['q0','Στρώσεις 0° στη μισή επιδερμίδα',0,5,1,3,x=>x],['q4','Ζεύγη ±45° στη μισή επιδερμίδα',0,3,1,1,x=>x],['q9','Στρώσεις 90° στη μισή επιδερμίδα',0,5,1,2,x=>x],['qh','Πάχος πυρήνα',5,40,1,10,x=>x+' mm']],draw);
+ function pan(m,a,b,c,h){const n=a+2*b+c;if(!n)return null;const L=[...Array(a).fill(0),...Array(b).fill([45,-45]).flat(),...Array(c).fill(90)],r=lamin(Qm(PLY[m].e),L),t=.26*n,d=h+t,D=r.Ex*1e3*t*d*d/2,w=5*2.5e-3*800**4/384/D+2.5e-3*800**2/8/27/d;return{...r,t,D,w,tot:h+2*t,m:2*t*PLY[m].r+.08*h+.5}}
+ const okk=p=>p&&p.w<=2.5&&p.tot<=20&&p.Ey>=25&&p.G>=10;let best=1e9;for(let k=0;k<2;k++)for(let a=0;a<6;a++)for(let b=0;b<4;b++)for(let c=0;c<6;c++)for(let h=5;h<=40;h++){const p=pan(k,a,b,c,h);if(okk(p)&&p.m<best)best=p.m}
+ function draw(){press('qm',m);const p=pan(m,s.q0,s.q4,s.q9,s.qh);
+  plot('qp',{H:330,xr:[2,14],yr:[0,8],xl:'μάζα (kg/m²)',yl:'βέλος (mm)',xt:[2,4,6,8,10,12,14].map(x=>[x,x]),yt:[0,2,4,6,8].map(x=>[x,x]),curves:[{d:[[2,0],[2,2.5],[14,2.5],[14,0]],fill:'rgba(31,111,209,.14)',c:'none'},{d:[[2,2.5],[14,2.5]],w:1.5,dash:1}],pts:[...done.map(z=>[z.m,Math.min(z.w,8),'#8a99a3']),...(p?[[Math.min(p.m,14),Math.min(p.w,8),'#E0312F']]:[])]});
+  p?rows('qr',[['Μάζα',f(p.m,2)+' kg/m²'],['Βέλος',f(p.w,2)+' mm'],['Συνολικό πάχος',f(p.tot,2)+' mm'],['Επιδερμίδα E<sub>x</sub>',f(p.Ex,1)+' GPa'],['Επιδερμίδα E<sub>y</sub>',f(p.Ey,1)+' GPa'],['Επιδερμίδα G<sub>xy</sub>',f(p.G,1)+' GPa']]):rows('qr',[['Επιδερμίδα','χωρίς στρώσεις']]);return p}
+ $('qgo').onclick=()=>{const p=draw();if(!p)return say('qmsg','no','Βάλτε τουλάχιστον μία στρώση.');done.push(p);draw();const F=[];if(p.w>2.5)F.push('βέλος '+f(p.w,2)+' mm');if(p.tot>20)F.push('πάχος '+f(p.tot,2)+' mm');if(p.Ey<25)F.push('E<sub>y</sub> '+f(p.Ey,1)+' GPa');if(p.G<10)F.push('G<sub>xy</sub> '+f(p.G,1)+' GPa');
+  if(F.length)return say('qmsg','no','Δεν περνά: '+F.join(', ')+'.');const x=100*(p.m/best-1);x<.05?say('qmsg','ok','Αυτό είναι το ελαφρύτερο δυνατό πάνελ: '+f(p.m,2)+' kg/m². Δοκιμάστηκαν όλοι οι συνδυασμοί των ρυθμιστικών.'):say('qmsg','ok','Περνά με '+f(p.m,2)+' kg/m². Υπάρχει όμως πάνελ ελαφρύτερο. Το δικό σας είναι '+f(x,x<1?1:0)+' % πάνω από το καλύτερο.')};
+ pick('qm',k=>{m=k;draw()});draw()}
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

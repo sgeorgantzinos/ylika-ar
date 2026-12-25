@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Διάχυση: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Διαδραστικό εργαστήριο διάχυσης: ενανθράκωση χάλυβα, τυχαίος περίπατος ατόμων, πεπερασμένες διαφορές και πρόκληση δύο σταδίων.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Διάχυση: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 6 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#enanthrakosi">Ενανθράκωση</a><a href="#peripatos">Τυχαίος περίπατος</a><a href="#alma">Το άλμα</a><a href="#diafores">Διαφορές</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}canvas.flat{height:auto;cursor:default;border-radius:10px;touch-action:auto}.cap{font-size:14px;color:var(--mut);margin:6px 0 14px}</style>
+<section id="s-enanthrakosi"><h2>Ενανθράκωση ζωντανά</h2><p>Αλλάξτε θερμοκρασία, χρόνο και συγκεντρώσεις. Βρείτε συνθήκες που δίνουν 0,40&nbsp;% C στο βάθος του στόχου.</p>
+<div class="two"><div><svg id="ep" role="img" aria-label="Προφίλ άνθρακα"></svg><p class="cap">Μπλε: προφίλ μετά από χρόνο t. Διακεκομμένες: βάθος στόχου και 0,40&nbsp;%.</p>
+<canvas id="ec" class="flat" width="520" height="400" role="img" aria-label="Τομή δοντιού με χρώμα ανάλογο του άνθρακα"></canvas><p class="cap">Τομή δοντιού γραναζιού, πλάτος κορυφής 8 mm. Σκούρο μπλε: πολύς άνθρακας. Κόκκινη γραμμή: βάθος στόχου.</p></div>
+<div id="ectl"><dl id="er"></dl><p class="msg" id="em" aria-live="polite"></p></div></div></section>
+<section id="s-peripatos"><h2>Από τον τυχαίο περίπατο στην erf</h2><p>Κάθε άτομο πηδά με ίδια πιθανότητα αριστερά ή δεξιά. Κανένα δεν ξέρει πού λείπουν άτομα. Παρακολουθήστε τι σχηματίζουν όλα μαζί.</p>
+<div class="seg"><button data-pm="0">Ζεύγος διάχυσης</button><button data-pm="1">Λεπτή πηγή</button></div>
+<div class="two"><div><canvas id="pc" class="flat" width="720" height="200" role="img" aria-label="Θέσεις των ατόμων"></canvas><p class="cap">6000 άτομα σε 240 θέσεις πλέγματος.</p><svg id="pp" role="img" aria-label="Κατανομή ατόμων και θεωρητική καμπύλη"></svg><p class="cap">Κόκκινα σημεία: μέτρηση. Μπλε γραμμή: λύση του δεύτερου νόμου Fick.</p></div>
+<div><div class="seg"><button class="go" id="pgo">Εκκίνηση</button><button id="p1">1 άλμα</button><button id="p100">100 άλματα</button><button id="p0">Από την αρχή</button></div><dl id="pr"></dl><p class="msg" id="pmsg"></p></div></div></section>
+<section id="s-alma"><h2>Το άλμα ενός ατόμου</h2><p>Σύρετε το άτομο από τη μία θέση στην άλλη και δείτε πού βρίσκεται στο ενεργειακό φράγμα. Μετά αλλάξτε τη θερμοκρασία.</p>
+<div class="seg"><button data-am="0">Ενδοπλεγματικό: C σε Fe-γ</button><button data-am="1">Με κενό: Cu σε Cu</button></div>
+<div class="two"><div class="stage"><canvas id="ac"></canvas><span class="hint">Σύρετε για περιστροφή</span></div>
+<div id="actl"><svg id="ap" role="img" aria-label="Ενεργειακό φράγμα"></svg><dl id="ar" style="margin-top:10px"></dl><p class="cap">Συχνότητα προσπαθειών 10¹³ ανά δευτερόλεπτο. Ο χρόνος είναι εκτίμηση τάξης μεγέθους.</p></div></div></section>
+<section id="s-diafores"><h2>Πεπερασμένες διαφορές: πότε χαλά η λύση;</h2><p>Ενανθράκωση στους 950 °C με C₀ = 0,20 και C<sub>s</sub> = 1,00&nbsp;%. Διαλέξτε Fo και προχωρήστε βήμα βήμα.</p>
+<div class="seg"><button data-dm="0">Παχύ σώμα</button><button data-dm="1">Λεπίδα 1 mm</button></div>
+<div class="two"><div><svg id="dp" role="img" aria-label="Αριθμητική και ακριβής λύση"></svg><p class="cap">Κόκκινα σημεία: κόμβοι. Μπλε γραμμή: ακριβής λύση στον ίδιο χρόνο.</p></div>
+<div id="dctl"><div class="seg"><button class="go" id="d1">1 βήμα</button><button id="d10">10 βήματα</button><button id="d0">Από την αρχή</button></div><dl id="dr"></dl><p class="msg" id="dm" aria-live="polite"></p></div></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: το βάθος με τον λιγότερο χρόνο</h2><p>Χάλυβας με 0,20&nbsp;% C. Πρώτα εμπλουτισμός με C<sub>s1</sub>, μετά εξομάλυνση με C<sub>s2</sub> = 0,80&nbsp;%. Σχεδιάστε την κατεργασία και πατήστε «Έλεγχος».</p>
+<div class="two"><div><svg id="qp" role="img" aria-label="Προφίλ δύο σταδίων"></svg><p class="cap">Πορτοκαλί: τέλος εμπλουτισμού. Μπλε: τελικό προφίλ. Κόκκινο σημείο: ο στόχος.</p>
+<div class="msg"><b>Κανόνες.</b> Στο 1,0 mm η τελική περιεκτικότητα είναι 0,39 έως 0,41&nbsp;%. Πουθενά δεν ξεπερνά το 0,85&nbsp;%. Η θερμοκρασία δεν ξεπερνά τους 960 °C, για να μη μεγαλώσουν οι κόκκοι.</div></div>
+<div id="qctl"><div class="seg"><button class="go" id="qgo">Έλεγχος</button></div><p class="msg" id="qm" aria-live="polite">Με ένα μόνο στάδιο στο 0,80&nbsp;% και 960 °C χρειάζονται περίπου 12 ώρες. Μπορείτε καλύτερα;</p><dl id="qr"></dl></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[{"titlos":"Θέμα 6.Θ1: άξονας κιβωτίου ταχυτήτων (60 λεπτά)","ekfonisi":"Χάλυβας με 0,20 % C ενανθρακώνεται στους 940 °C με C<sub>s</sub> = 0,95 %. Απαιτείται 0,40 % C σε βάθος 0,80 mm. D₀ = 2,3·10⁻⁵ m²/s, Q<sub>d</sub> = 148 kJ/mol, ρ = 7870 kg/m³. Ζητούνται: (α) ο D, (β) ο χρόνος, (γ) η θερμοκρασία που υποδιπλασιάζει τον χρόνο, (δ) η μάζα άνθρακα ανά m², m = 2(C<sub>s</sub> − C₀)√(Dt/π), (ε) η περιεκτικότητα στα 0,80 mm αν ο κλίβανος σταματήσει στο 75 % του χρόνου.",
+"vimata":[
+{"titlos":"(α) Συντελεστής","html":"T = 940 + 273 = 1213 K.<br>D = 2,3·10⁻⁵ exp[−148 000/(8,314·1213)] = <b>9,73·10⁻¹² m²/s</b>."},
+{"titlos":"(β) Χρόνος","html":"erf(z) = 1 − 0,20/0,75 = 0,7333. Παρεμβολή ανάμεσα στα z = 0,75 (0,7112) και 0,80 (0,7421): z = 0,786.<br>Dt = x²/(4z²) = (0,80·10⁻³)²/(4·0,786²) = 2,59·10⁻⁷ m².<br>t = 2,59·10⁻⁷/9,73·10⁻¹² = 2,66·10⁴ s = <b>7,4 h</b>."},
+{"titlos":"(γ) Θερμοκρασία","html":"Ίδιο Dt, μισός χρόνος, άρα διπλάσιος D = 1,95·10⁻¹¹ m²/s.<br>T = Q<sub>d</sub>/[R<sub>g</sub> ln(D₀/D)] = 1273 K = <b>1000 °C</b>."},
+{"titlos":"(δ) Μάζα άνθρακα","html":"C<sub>s</sub> − C₀ = 0,0075·7870 = 59,0 kg/m³.<br>m = 2·59,0·√(2,59·10⁻⁷/π) = 0,0339 kg/m² = <b>33,9 g/m²</b>."},
+{"titlos":"(ε) Πρόωρη διακοπή","html":"z = 0,786/√0,75 = 0,907 και erf(0,907) = 0,801.<br>C<sub>x</sub> = 0,95 − 0,75·0,801 = <b>0,35 %</b>."},
+{"titlos":"Έλεγχος","html":"√(Dt) = 0,51 mm, μικρότερο από τα 0,80 mm. Περιμένουμε μεταβολή μικρότερη από τη μισή και πράγματι είναι 0,20 από 0,75. Στην καρτέλα «Ενανθράκωση» βάλτε τα ίδια δεδομένα και επιβεβαιώστε το."}]},
+{"titlos":"Θέμα 6.Θ2: κυψέλη διαπέρασης υδρογόνου (60 λεπτά)","ekfonisi":"Μεμβράνη σιδήρου πάχους 2,0 mm. D = 3,10·10⁻⁹ m²/s στους 150 °C και 1,05·10⁻⁸ m²/s στους 350 °C. Ζητούνται: (α) Q<sub>d</sub> και D₀, (β) η μόνιμη ροή στους 250 °C με πίεση 4,0 MPa στη μία πλευρά και κενό στην άλλη, με C<sub>H</sub> [%] = 1,34·10⁻²√p exp[−27 200/(R<sub>g</sub>T)] και ρ = 7870 kg/m³, (γ) ο χρόνος υστέρησης, (δ) με πέντε κόμβους, Δx = 0,5 mm και Fo = 0,4, το Δt και το προφίλ C/C₁ μετά από τέσσερα βήματα.",
+"vimata":[
+{"titlos":"(α) Σταθερές Arrhenius","html":"T₁ = 423 K, T₂ = 623 K. 1/T₁ − 1/T₂ = 7,589·10⁻⁴ K⁻¹ και ln(10,5/3,10) = 1,220.<br>Q<sub>d</sub> = 8,314·1,220/7,589·10⁻⁴ = <b>13,4 kJ/mol</b>.<br>D₀ = 1,05·10⁻⁸ exp[13 370/(8,314·623)] = <b>1,39·10⁻⁷ m²/s</b>."},
+{"titlos":"(β) Ροή","html":"Στους 523 K: D = 6,41·10⁻⁹ m²/s.<br>c₁ = 1,34·10⁻²·√4,0·exp[−27 200/(8,314·523)] = 5,15·10⁻⁵ % = 4,05·10⁻³ kg/m³.<br>J = 6,41·10⁻⁹·4,05·10⁻³/2,0·10⁻³ = <b>1,30·10⁻⁸ kg/(m²·s)</b>."},
+{"titlos":"(γ) Χρόνος υστέρησης","html":"t<sub>L</sub> = L²/(6D) = (2,0·10⁻³)²/(6·6,41·10⁻⁹) = <b>104 s</b>."},
+{"titlos":"(δ) Διαφορές","html":"Δt = 0,4·(0,5·10⁻³)²/6,41·10⁻⁹ = <b>15,6 s</b>. Νέα τιμή = 0,4·αριστερή + 0,2·ίδια + 0,4·δεξιά.<table><tr><td>1Δt:&nbsp;</td><td>1 / 0,400 / 0 / 0 / 0</td></tr><tr><td>2Δt:&nbsp;</td><td>1 / 0,480 / 0,160 / 0 / 0</td></tr><tr><td>3Δt:&nbsp;</td><td>1 / 0,560 / 0,224 / 0,064 / 0</td></tr><tr><td>4Δt:&nbsp;</td><td><b>1 / 0,602 / 0,294 / 0,102 / 0</b></td></tr></table>"},
+{"titlos":"Έλεγχος","html":"Στη μόνιμη κατάσταση οι τιμές θα ήταν 0,75, 0,50 και 0,25. Μετά από 62 s, χρόνο μικρότερο από τον t<sub>L</sub>, το προφίλ βρίσκεται σωστά πιο χαμηλά."}]}]
+</script>
+<script type="text/plain" id="py"># Κεφ. 6: δεύτερος νόμος Fick με ρητές πεπερασμένες διαφορές
+from math import exp, erf, sqrt, ceil
+
+def D(D0, Qd, T):                       # Arrhenius, Qd σε J/mol, T σε °C
+    return D0*exp(-Qd/(8.314*(T + 273)))
+
+def fick(C, D, t, dx, Cs, Cd=None, Fo=0.4):
+    """Προχωρά το προφίλ C κατά χρόνο t. Αριστερά Cs, δεξιά Cd ή, αν λείπει, σταθερό."""
+    n = ceil(t*D/(Fo*dx*dx))            # βήματα, ώστε ο Fo να μην ξεπεραστεί
+    Fo = D*t/(n*dx*dx)
+    C = [Cs] + C[1:-1] + [C[-1] if Cd is None else Cd]
+    for k in range(n):
+        C = [C[0]] + [C[i] + Fo*(C[i-1] - 2*C[i] + C[i+1])
+                      for i in range(1, len(C)-1)] + [C[-1]]
+    return C, n
+
+Dg = D(2.3e-5, 148000, 950)             # άνθρακας σε ωστενίτη
+h, dx, C0 = 3600, 0.05e-3, 0.20
+print(f"D(950 °C) = {Dg:.3g} m2/s")
+
+print("1. Επαλήθευση με erf: 8 h, Cs = 1,00")
+C, n = fick([C0]*101, Dg, 8*h, dx, 1.00)
+for i in (5, 10, 20, 40):
+    x = i*dx
+    ex = C0 + (1.00 - C0)*(1 - erf(x/(2*sqrt(Dg*8*h))))
+    print(f"  x = {x*1e3:4.2f} mm   FD {C[i]:.4f}   erf {ex:.4f}")
+
+print("2. Λεπίδα 1 mm, ενανθράκωση από δύο πλευρές")
+for t in (1, 2, 4, 8):
+    C, n = fick([C0]*21, Dg, t*h, dx, 1.00, 1.00)
+    print(f"  {t} h: κέντρο {C[10]:.3f} % C, βήματα {n}")
+
+print("3. Εμπλουτισμός 5 h με 1,10 % και εξομάλυνση με 0,80 %")
+C, n = fick([C0]*121, Dg, 5*h, dx, 1.10)
+for t in (0, 1, 3):
+    B = fick(C, Dg, t*h, dx, 0.80)[0] if t else C
+    print(f"  +{t} h:", "  ".join(f"{B[i]:.3f}" for i in (0, 4, 8, 16, 24)))
+</script>
+<script type="text/plain" id="pyout">D(950 °C) = 1.1e-11 m2/s
+1. Επαλήθευση με erf: 8 h, Cs = 1,00
+  x = 0.25 mm   FD 0.8027   erf 0.8025
+  x = 0.50 mm   FD 0.6238   erf 0.6235
+  x = 1.00 mm   FD 0.3670   erf 0.3668
+  x = 2.00 mm   FD 0.2095   erf 0.2095
+2. Λεπίδα 1 mm, ενανθράκωση από δύο πλευρές
+  1 h: κέντρο 0.322 % C, βήματα 40
+  2 h: κέντρο 0.535 % C, βήματα 80
+  4 h: κέντρο 0.787 % C, βήματα 159
+  8 h: κέντρο 0.955 % C, βήματα 317
+3. Εμπλουτισμός 5 h με 1,10 % και εξομάλυνση με 0,80 %
+  +0 h: 1.100  0.876  0.673  0.383  0.251
+  +1 h: 0.800  0.751  0.659  0.420  0.273
+  +3 h: 0.800  0.717  0.630  0.453  0.314
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// ---------- κοινά του κεφαλαίου
+const OPT=6.6; // ελάχιστος χρόνος της πρόκλησης, από εξαντλητική αναζήτηση στο πλέγμα των ρυθμιστικών
+const erfc=x=>{const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r};
+const DC=T=>2.3e-5*Math.exp(-148000/(8.314*(T+273))),sup=s=>String(s).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||(c==='-'?'⁻':'')),sci=(x,n=2)=>{const e=Math.floor(Math.log10(x)+1e-9);return f(x/10**e,n)+'·10'+sup(e)};
+const rng=(a,b,n=120)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n),tick=(a,n)=>a.map(v=>[v,f(v,n)]);
+// ρυθμιστικά: [id, ετικέτα, από, έως, βήμα, αρχή, μορφή]
+function sliders(box,S,fn){const o={},h=document.createElement('div');h.innerHTML=S.map(([i,l,a,b,s,v])=>`<div class="sl"><label for="${i}">${l}</label><output id="${i}o" for="${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`).join('');$(box).prepend(h);
+ const up=()=>{for(const[i,,,,,,F]of S){o[i]=+$(i).value;$(i+'o').textContent=F(o[i])}};for(const[i]of S)$(i).oninput=()=>{up();fn(i)};up();return o}
+const press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[k]===v)),deg=v=>f(v,0)+' °C',hrs=v=>f(v,2).replace(/,?0+$/,'')+' h',pct=v=>f(v,2)+' %',mm=v=>f(v,2)+' mm';
+
+// ---------- 1. ενανθράκωση
+{const c=$('ec'),W=c.width,H=c.height,k=W/20,x=c.getContext('2d'),dist=new Float32Array(W*H).fill(-1);
+ // περίγραμμα δοντιού σε mm: κορυφή 8 mm, ρίζα 14 mm, και η βάση του τροχού
+ const P=[[-2,20],[-2,13.5],[3,12.6],[4.4,6],[6,1.6],[6.6,1],[13.4,1],[14,1.6],[15.6,6],[17,12.6],[22,13.5],[22,20]];
+ const ins=(X,Y)=>{let r=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>Y)!==(e>Y)&&X<(d-a)*(Y-b)/(e-b)+a)r=!r}return r};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=(i+.5)/k,Y=(j+.5)/k;if(!ins(X,Y))continue;let m=99;for(let q=0;q<P.length-1;q++){const[a,b]=P[q],[d,e]=P[q+1],u=d-a,v=e-b,t=Math.max(0,Math.min(1,((X-a)*u+(Y-b)*v)/(u*u+v*v)));m=Math.min(m,Math.hypot(X-a-t*u,Y-b-t*v))}dist[j*W+i]=m}
+ const s=sliders('ectl',[['eT','Θερμοκρασία T',880,1050,5,930,deg],['et','Χρόνος t',.5,40,.5,6,hrs],['es','Επιφάνεια C<sub>s</sub>',.6,1.2,.05,.9,pct],['e0','Αρχικό C₀',.05,.35,.01,.18,pct],['ex','Βάθος στόχου',.2,2,.05,1,mm]],draw);
+ function draw(){const D=DC(s.eT),L=2*Math.sqrt(D*s.et*3600)*1e3,C=d=>s.e0+(s.es-s.e0)*erfc(d/L),q=C(s.ex);
+  plot('ep',{xr:[0,3],yr:[0,1.25],xl:'βάθος (mm)',yl:'% C κατά βάρος',xt:tick([0,.5,1,1.5,2,2.5,3],1),yt:tick([0,.2,.4,.6,.8,1,1.2],1),curves:[{d:rng(0,3).map(v=>[v,C(v)])},{d:[[s.ex,0],[s.ex,.4],[0,.4]],c:'#7a8b95',w:1.5,dash:1}],pts:[[s.ex,q,'#E0312F',f(q,2)+' %']]});
+  const I=x.createImageData(W,H),w=.55/k;for(let i=0;i<W*H;i++){const d=dist[i];if(d<0)continue;const a=erfc(d/L),r=Math.abs(d-s.ex)<w;I.data[4*i]=r?224:240-215*a;I.data[4*i+1]=r?49:243-150*a;I.data[4*i+2]=r?47:246-45*a;I.data[4*i+3]=255}x.putImageData(I,0,0);
+  const y=(.4-s.e0)/(s.es-s.e0);let a=0,b=5;for(let i=0;i<60;i++){const m=(a+b)/2;erfc(m)>y?a=m:b=m}const need=(s.ex*1e-3/2/a)**2/D/3600;
+  rows('er',[['Συντελεστής D',sci(D)+' m²/s'],['√(Dt)',mm(L/2)],['z στον στόχο',f(s.ex/L,3)],['C στον στόχο',f(q,3)+' %'],['Χρόνος για 0,40 % στον στόχο',need<1e3?f(need,1)+' h':'πάνω από 1000 h']]);
+  const e=$('em');e.className='msg';if(2*L>7){e.innerHTML='Προσοχή: η διάχυση πλησιάζει το μέσο του δοντιού. Η λύση παχέος σώματος παύει να ισχύει.';e.classList.add('no')}else if(Math.abs(q-.4)<=.01){e.innerHTML='Σωστά: ο στόχος έχει 0,40 % C. Ανεβάστε τη θερμοκρασία κατά 50 °C και δείτε πόσο πέφτει ο απαιτούμενος χρόνος.';e.classList.add('ok')}else e.textContent=q<.4?'Λίγος άνθρακας στο βάθος του στόχου. Χρειάζεται μεγαλύτερο γινόμενο Dt.':'Περισσότερος άνθρακας από όσο ζητά η προδιαγραφή. Χάνετε χρόνο και ενέργεια.'}
+ draw()}
+
+// ---------- 2. τυχαίος περίπατος
+{const N=6000,M=240,c=$('pc'),x=c.getContext('2d'),pos=new Int16Array(N),dd=new Int16Array(N),row=new Float32Array(N);let mode=0,n=0,on=0;for(let i=0;i<N;i++)row[i]=Math.random();
+ function reset(){n=0;for(let i=0;i<N;i++){pos[i]=mode?M/2:Math.floor(i/50);dd[i]=0};press('pm',mode);stop();draw()}
+ function step(k){for(let j=0;j<k&&n<1600;j++,n++)for(let i=0;i<N;i++){const a=Math.random()<.5?-1:1;let p=pos[i]+a;dd[i]+=a;if(p<0)p=0;if(p>=M)p=M-1;pos[i]=p}if(n>=1600)stop();draw()}
+ function draw(){const W=c.width,H=c.height;x.fillStyle='#e3ecf1';x.fillRect(0,0,W,H);x.fillStyle='#173448';for(let i=0;i<N;i++)x.fillRect(pos[i]*3,4+row[i]*(H-10),2.4,2.4);x.strokeStyle='#C62828';x.setLineDash([6,5]);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();
+  const B=8,h=new Float64Array(M/B);let s2=0;for(let i=0;i<N;i++){h[Math.floor(pos[i]/B)]++;s2+=dd[i]**2}const nn=Math.max(n,1),top=mode?Math.max(.08,Math.min(1,1.3*B/Math.sqrt(2*Math.PI*nn)+.01)):1.2,X=i=>i*B+B/2-M/2;
+  const th=mode?u=>B/Math.sqrt(2*Math.PI*nn)*Math.exp(-u*u/2/nn):u=>.5*erfc(u/Math.sqrt(2*nn));
+  const yt=mode?[0,.25,.5,.75,1].map(v=>[v*top,f(v*top,2)]):tick([0,.25,.5,.75,1],2);
+  plot('pp',{xr:[-120,120],yr:[0,top],xl:'θέση (αποστάσεις πλέγματος)',yl:mode?'κλάσμα ατόμων':'C / C αρχική',xt:[-120,-80,-40,0,40,80,120].map(v=>[v,String(v).replace('-','−')]),yt,curves:n?[{d:rng(-120,120,240).map(u=>[u,th(u)])}]:[],pts:[...h].map((v,i)=>[X(i),mode?v/N:v/(50*B)]).filter(p=>p[1]<=top)});
+  rows('pr',[['Άλματα ανά άτομο n',n],['Θεωρία: √n',f(Math.sqrt(n),1)],['Μέτρηση: τυπική απόσταση',f(Math.sqrt(s2/N),1)],['Μετρημένος D (θέσεις²/άλμα)',n?f(s2/N/2/n,3):'–'],['Θεωρητικός D','0,500']]);
+  $('pmsg').textContent=n===0?'Πατήστε «Εκκίνηση».':n>=1600?'Τέλος. Πιο πέρα τα άτομα φτάνουν στα άκρα και η λύση παχέος σώματος δεν ισχύει. Τετραπλάσια άλματα έδωσαν διπλάσια απόσταση.':'Τα σημεία ακολουθούν την καμπύλη χωρίς κανένα άτομο να τη γνωρίζει.'}
+ function stop(){on=0;$('pgo').textContent='Εκκίνηση'}function loop(){if(!on)return;if(!$('s-peripatos').classList.contains('on'))return stop();step(n<100?1:4);if(on)requestAnimationFrame(loop)}
+ $('pgo').onclick=()=>{if(on)return stop();if(n>=1600)reset();on=1;$('pgo').textContent='Παύση';loop()};$('p1').onclick=()=>step(1);$('p100').onclick=()=>step(100);$('p0').onclick=reset;
+ document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.pm;reset()});reset()}
+
+// ---------- 3. άλμα
+{const v=view('ac',-58,24,2.15);VIEWS.push(v);let mode=0;const K=8.617e-5,Q=[148000/96485,200000/96485];
+ const s=sliders('actl',[['ax','Θέση στη διαδρομή',0,1,.02,.3,q=>f(100*q,0)+' %'],['aT','Θερμοκρασία',20,1050,10,900,deg]],draw);
+ function draw(){press('am',mode);const q=Q[mode],E=u=>q*Math.sin(Math.PI*u)**2,T=s.aT+273,p=Math.exp(-q/K/T),tm=1e-13/p;
+  plot('ap',{H:300,xr:[0,1],yr:[0,2.5],xl:'θέση στη διαδρομή',yl:'ενέργεια (eV)',xt:[[0,'αρχή'],[.5,'μέση'],[.94,'τέλος']],yt:tick([0,.5,1,1.5,2,2.5],1),curves:[{d:rng(0,1).map(u=>[u,E(u)])}],pts:[[s.ax,E(s.ax),'#E0312F']]});
+  rows('ar',[['Ύψος φράγματος q',f(q,2)+' eV'],['Πιθανότητα exp(−q/kT)',sci(p,1)],['Μέσος χρόνος ανά άλμα',tm<1?sci(tm,1)+' s':tm<3600?f(tm,0)+' s':tm<3.156e7?f(tm/3600,1)+' h':sci(tm/3.156e7,1)+' έτη']]);
+  if(!v)return;const g=new THREE.Group(),A=V(.5,0,.5),B=V(.5,.5,0),host=mode?0xc8763a:0x8fa3b0,m=mat(host),gate=mat(host,{emissive:0x553311,emissiveIntensity:.5}),mv=mat(mode?0xe8a33d:0x173448),ed=mat(0x657982);
+  const a0=mode?A:V(.5,.5,.5),b0=mode?B:V(.5,0,0),push=.09*Math.sin(Math.PI*s.ax)**2,mid=a0.clone().add(b0).multiplyScalar(.5),R=mode?.17:.2;
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){rod(g,V(0,i,j),V(1,i,j),.008,ed);rod(g,V(i,0,j),V(i,1,j),.008,ed);rod(g,V(i,j,0),V(i,j,1),.008,ed)}
+  const L=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)L.push(V(i,j,k));for(let i=0;i<2;i++)L.push(V(i,.5,.5),V(.5,i,.5),V(.5,.5,i));
+  for(const p of L){if(mode&&(p.distanceTo(A)<.01||p.distanceTo(B)<.01))continue;const near=p.distanceTo(mid)<(mode?.62:.36),q=p.clone();if(near)q.addScaledVector(p.clone().sub(mid).normalize(),push);ball(g,q,R,near?gate:m)}
+  const ring=(p,c)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(mode?.17:.1,.008,8,40),mat(c));o.position.copy(p);o.lookAt(p.clone().add(V(.5,-.85,.45)));g.add(o)};ring(b0,0xC62828);ring(a0,0x657982);
+  ball(g,a0.clone().lerp(b0,s.ax),mode?R:.09,mv);v.set(g,[[mode?'κενό':'άδεια θέση',b0.clone().add(mode?V(-.27,-.05,-.1):V(0,-.05,-.24)).toArray(),'#C62828']])}
+ document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{mode=+b.dataset.am;draw()});draw()}
+
+// ---------- 4. πεπερασμένες διαφορές
+{const D=DC(950);let mode=0,C=[],n=0;const s=sliders('dctl',[['dF','Αριθμός Fo',.1,.7,.02,.4,v=>f(v,2)]],()=>reset());
+ function reset(){n=0;const N=20;C=Array(N+1).fill(.2);C[0]=1;if(mode)C[N]=1;press('dm',mode);draw()}
+ function step(k){for(let j=0;j<k&&n<2000;j++,n++)C=C.map((c,i)=>i&&i<C.length-1?c+s.dF*(C[i-1]-2*c+C[i+1]):c);draw()}
+ function draw(){const dx=mode?.05:.2,t=n*s.dF*(dx*1e-3)**2/D,l=2*Math.sqrt(D*t)*1e3,X=mode?1:3,ex=x=>{if(!t)return x<=0||mode&&x>=1?1:.2;if(!mode)return .2+.8*erfc(x/l);let S=0;for(let m=0;m<40;m++)S+=(m%2?-1:1)*(erfc((m+x)/l)+erfc((m+1-x)/l));return .2+.8*S};
+  const err=Math.max(...C.map((c,i)=>Math.abs(c-ex(i*dx)))),bad=C.some(c=>c>1.0001||c<.1999),big=Math.max(...C.map(Math.abs))>1.6,P=C.map((c,i)=>[i*dx,c]).filter(p=>p[0]<=X+1e-9);
+  plot('dp',{xr:[0,X],yr:[-.5,1.6],xl:'βάθος (mm)',yl:'% C κατά βάρος',xt:tick(mode?[0,.25,.5,.75,1]:[0,.5,1,1.5,2,2.5,3],mode?2:1),yt:[-.5,0,.5,1,1.5].map(v=>[v,f(v,1).replace('-','−')]),curves:[{d:rng(0,X,200).map(x=>[x,ex(x)])},{d:P,c:'#E0312F',w:1.2}],pts:P.filter(p=>p[1]>=-.5&&p[1]<=1.6)});
+  rows('dr',[['Βήμα Δx',mm(dx)],['Βήμα Δt',f(s.dF*(dx*1e-3)**2/D,0)+' s'],['Βήματα',n],['Χρόνος',f(t/3600,2)+' h'],mode?['Κέντρο λεπίδας',Math.abs(C[10])<100?f(C[10],3)+' %':'εκτός ορίων']:['Κόμβος 1',Math.abs(C[1])<100?f(C[1],3)+' %':'εκτός ορίων'],['Μέγιστη διαφορά',err<100?f(err,3)+' %':'πάνω από 100 %']]);
+  const e=$('dm');e.className='msg';if(bad){e.classList.add('no');e.textContent='Αδύνατες τιμές: κάτω από το C₀ ή πάνω από το Cₛ. Το μεσαίο βάρος 1 − 2Fo είναι αρνητικό και το σφάλμα μεγαλώνει σε κάθε βήμα.'+(big?' Πατήστε «Από την αρχή» και δοκιμάστε Fo ≤ 0,5.':'')}
+  else if(!n)e.textContent='Πατήστε «1 βήμα». Με Fo = 0,40 στο παχύ σώμα θα βρείτε τους αριθμούς του Παραδείγματος 6.12.';else if(s.dF>.5+1e-9)e.textContent='Fo πάνω από 0,5. Οι τιμές φαίνονται ακόμη λογικές. Συνεχίστε για λίγα βήματα.';else{e.classList.add('ok');e.textContent='Ευσταθής λύση. Όσο περνά ο χρόνος, η διαφορά από την ακριβή λύση μικραίνει.'}}
+ $('d1').onclick=()=>step(1);$('d10').onclick=()=>step(10);$('d0').onclick=reset;document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.dm;reset()});reset()}
+
+// ---------- 5. πρόκληση δύο σταδίων
+{const x0=1;let best=0;const s=sliders('qctl',[['qT','Θερμοκρασία',880,1000,5,920,deg],['qs','Εμπλουτισμός C<sub>s1</sub>',.8,1.2,.02,1,pct],['q1','Χρόνος εμπλουτισμού t₁',.5,16,.1,5,v=>f(v,1)+' h'],['q2','Χρόνος εξομάλυνσης t₂',0,16,.1,2,v=>f(v,1)+' h']],draw);
+ const prof=()=>{const D=DC(s.qT)*3600*1e6,a=2*Math.sqrt(D*(s.q1+s.q2)),b=2*Math.sqrt(D*s.q2);return x=>.2+(s.qs-.2)*erfc(x/a)+(b?(.8-s.qs)*erfc(x/b):0)};
+ function draw(){const C=prof(),l=2*Math.sqrt(DC(s.qT)*3600*1e6*s.q1);plot('qp',{xr:[0,2.5],yr:[0,1.25],xl:'βάθος (mm)',yl:'% C κατά βάρος',xt:tick([0,.5,1,1.5,2,2.5],1),yt:tick([0,.2,.4,.6,.8,1,1.2],1),curves:[{d:rng(0,2.5).map(x=>[x,.2+(s.qs-.2)*erfc(x/l)]),c:'#D98323',w:1.8},{d:[[0,.85],[2.5,.85]],c:'#7a8b95',w:1.3,dash:1},{d:rng(0,2.5).map(x=>[x,C(x)])}],pts:[[x0,.4]]})}
+ $('qgo').onclick=()=>{const C=prof(),c=C(x0),mx=Math.max(...rng(0,2.5,500).map(C)),t=s.q1+s.q2,E=[],e=$('qm');e.className='msg';
+  if(c<.39)E.push(`Στο 1,0 mm έχετε μόνο ${f(c,3)} %. Χρειάζεται περισσότερο Dt ή μεγαλύτερη C στον εμπλουτισμό.`);if(c>.41)E.push(`Στο 1,0 mm έχετε ${f(c,3)} %, πάνω από την προδιαγραφή.`);if(mx>.85+1e-6)E.push(`Η μέγιστη περιεκτικότητα είναι ${f(mx,2)} %. Μένει υπερβολικός άνθρακας κοντά στην επιφάνεια: δώστε περισσότερη εξομάλυνση.`);if(s.qT>960)E.push('Η θερμοκρασία ξεπερνά τους 960 °C.');
+  if(E.length){e.classList.add('no');e.innerHTML='<b>Λάθος.</b> '+E.join(' ')}else{if(!best||t<best)best=t;e.classList.add('ok');e.innerHTML=`<b>Σωστό.</b> Συνολικός χρόνος ${f(t,1)} h. `+(t<=OPT+.25?'Είναι πρακτικά ο ελάχιστος δυνατός.':t<=OPT+1.2?'Πολύ κοντά στο βέλτιστο. Κερδίζετε κάτι ακόμη;':'Γίνεται και πιο γρήγορα. Ποιο από τα τέσσερα ρυθμιστικά βοηθά περισσότερο;')}
+  rows('qr',[['C στο 1,0 mm',f(c,3)+' %'],['Μέγιστη C',f(mx,3)+' %'],['Συνολικός χρόνος',f(t,1)+' h'],['Καλύτερος δικός σας',best?f(best,1)+' h':'–']])};
+ draw()}
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

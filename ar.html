@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Κρυσταλλική δομή: μοντέλα 3Δ και AR</title>
+<script type="module" src="lib/model-viewer.min.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}header{background:#173448;color:#fff;padding:12px 14px}h1{font-size:18px;margin:0}
+.bar{display:flex;padding:10px 12px;background:#DCE8EF}select{font:inherit;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #9fb6c3;background:#fff;color:#173448;width:100%}
+model-viewer{width:100%;height:68vh;background:linear-gradient(#e7eff4,#c9d7df)}#arbtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:600 17px system-ui,sans-serif;padding:13px 24px;border:0;border-radius:12px;background:#C62828;color:#fff}p{margin:10px 14px;color:#52666f}#no{color:#C62828;font-weight:600}</style></head>
+<body><header><h1>Υλικά, Κεφάλαιο 3: κυψελίδες σε AR</h1></header>
+<div class="bar"><select id="sel" aria-label="Μοντέλο"><option value="fcc">FCC, θέσεις ατόμων</option><option value="bcc">BCC, θέσεις ατόμων</option><option value="hcp">HCP, θέσεις ατόμων</option><option value="fcc_sfaires">FCC, σφαίρες σε επαφή</option><option value="bcc_sfaires">BCC, σφαίρες σε επαφή</option><option value="hcp_sfaires">HCP, σφαίρες σε επαφή</option></select></div>
+<model-viewer id="mv" src="montela/fcc.glb" alt="Μοντέλο κυψελίδας" camera-controls touch-action="none" auto-rotate ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" shadow-intensity="0.8" camera-orbit="30deg 70deg auto"><button slot="ar-button" id="arbtn">Δες το σε AR</button></model-viewer>
+<p id="no" hidden>Αυτή η συσκευή ή ο browser δεν ανοίγει AR. Το μοντέλο περιστρέφεται κανονικά με το δάχτυλο.</p>
+<p>Σύρε με ένα δάχτυλο για να το γυρίσεις, με δύο για ζουμ. Το «Δες το σε AR» το τοποθετεί πάνω στο θρανίο. <a href="kef03.html">Εργαστήριο του Κεφαλαίου 3</a> · <a href="./">Όλα τα εργαστήρια</a></p>
+<script>const s=document.getElementById('sel'),v=document.getElementById('mv'),q=new URLSearchParams(location.search).get('m');if(q&&[...s.options].some(o=>o.value===q))s.value=q;const f=()=>v.src='montela/'+s.value+'.glb';s.onchange=f;f();v.addEventListener('load',()=>{document.getElementById('no').hidden=v.canActivateAR})</script></body></html>

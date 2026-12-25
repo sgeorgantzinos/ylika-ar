@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Ηλεκτρικές ιδιότητες και ημιαγωγοί: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Διαδραστικό εργαστήριο ημιαγωγών: νόθευση πυριτίου σε 3Δ πλέγμα, αγωγιμότητα με τη θερμοκρασία, δίοδος και φωτοβολταϊκό, πρόκληση σχεδιασμού αντιστάτη.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Ηλεκτρικές ιδιότητες και ημιαγωγοί: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 21 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#nothefsi">Νόθευση</a><a href="#thermokrasia">Θερμοκρασία</a><a href="#diodos">Δίοδος και φως</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}.cap{font-size:14px;color:var(--mut);margin:6px 0 14px}dl:empty{display:none}</style>
+<section id="s-nothefsi"><h2>Νόθευση ημιαγωγού και αγωγιμότητα</h2><p>Βάλτε άτομα φωσφόρου ή βορίου στο πλέγμα του πυριτίου. Δείτε ποιοι φορείς εμφανίζονται και πόσο αλλάζει η αγωγιμότητα.</p>
+<div class="seg"><button data-nm="0">Καθαρό Si</button><button data-nm="1">Φωσφόρος (n)</button><button data-nm="2">Βόριο (p)</button><button id="ngo" class="go">Πεδίο: ανοιχτό</button></div>
+<div class="two"><div><div class="stage"><canvas id="nc"></canvas><span class="hint">Σύρετε για περιστροφή</span></div><p class="cap" id="ncap"></p>
+<svg id="np" role="img" aria-label="Αγωγιμότητα ως συνάρτηση της νόθευσης"></svg><p class="cap">Μπλε: τύπος n. Κόκκινο: τύπος p. Διακεκομμένη: καθαρό πυρίτιο στην ίδια θερμοκρασία.</p></div>
+<div id="nctl"><dl id="nr"></dl><p class="msg" id="nm" aria-live="polite"></p></div></div></section>
+<section id="s-thermokrasia"><h2>Μέταλλο και ημιαγωγός στην ίδια θερμοκρασία</h2><p>Θερμάνετε μαζί ένα κράμα χαλκού και ένα δείγμα πυριτίου. Στο ένα αλλάζει μόνο η ευκινησία, στο άλλο και οι φορείς.</p>
+<div class="two"><div><svg id="tp1" role="img" aria-label="Ειδική αντίσταση χαλκού"></svg><p class="cap">Χαλκός με νικέλιο. Γκρι: καθαρός χαλκός. Οι δύο ευθείες μένουν παράλληλες.</p>
+<svg id="tp2" role="img" aria-label="Φορείς στο πυρίτιο"></svg><p class="cap">Φορείς στο πυρίτιο τύπου n. Μπλε: ηλεκτρόνια. Κόκκινο: οπές. Διακεκομμένη: n<sub>i</sub>.</p>
+<svg id="tp3" role="img" aria-label="Αγωγιμότητα πυριτίου"></svg><p class="cap">Αγωγιμότητα του ίδιου πυριτίου. Πάνω από 475 K η ευκινησία είναι προέκταση.</p></div>
+<div id="tctl"><dl id="tr"></dl><p class="msg" id="tm" aria-live="polite"></p></div></div></section>
+<section id="s-diodos"><h2>Από τη δίοδο στο φωτοβολταϊκό</h2><p>Χωρίς φως έχετε μια δίοδο. Ανάψτε το φως και η ίδια επαφή δίνει ισχύ. Διαλέξτε χάσμα και ποιότητα υλικού. Η ποιότητα μετριέται με το ποσοστό των επανασυνδέσεων που βγάζουν φως προς τα έξω.</p>
+<div class="two"><div><svg id="dp1" role="img" aria-label="Χαρακτηριστική ρεύματος και τάσης"></svg><p class="cap">Θετικό ρεύμα: η κυψελίδα δίνει ισχύ. Το χρωματισμένο ορθογώνιο είναι η ισχύς στην τάση που διαλέξατε.</p>
+<svg id="dp2" role="img" aria-label="Απόδοση ως συνάρτηση του χάσματος"></svg><p class="cap">Μπλε: όριο Shockley–Queisser από το φάσμα AM1.5G, 25 °C. Πορτοκαλί: με τη δική σας ποιότητα υλικού. Και οι δύο για πλήρη ήλιο.</p></div>
+<div id="dctl"><div class="seg"><button id="dmx" class="go">Στη μέγιστη ισχύ</button></div><dl id="dr"></dl><p class="msg" id="dm" aria-live="polite"></p></div></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: ο μικρότερος αντιστάτης</h2><p>Σχεδιάστε αντιστάτη 10 kΩ σε στρώμα πυριτίου πάχους 1 μm. Θα δουλεύει στα 5 V και έως τους 500 K. Κερδίζει η μικρότερη επιφάνεια.</p>
+<div class="seg"><button data-qt="0">Τύπος n (P)</button><button data-qt="1">Τύπος p (B)</button></div>
+<div class="two"><div><svg id="qp1" role="img" aria-label="Κάτοψη του αντιστάτη υπό κλίμακα"></svg><p class="cap">Κάτοψη υπό κλίμακα. Το ρεύμα πηγαίνει οριζόντια.</p><svg id="qp2" role="img" aria-label="Αντίσταση με τη θερμοκρασία"></svg><p class="cap">Η αντίσταση σε όλο το εύρος. Διακεκομμένη: 10 kΩ.</p>
+<div class="msg"><b>Προδιαγραφή.</b> Αντίσταση 10 kΩ ± 2 % στους 300 K. Πεδίο έως 0,10 MV/m. Ισχύς έως 10 W ανά mm² επιφάνειας. Στους 500 K το n<sub>i</sub> να μην ξεπερνά το 1 % της νόθευσης. Νόθευση έως 10²³ m⁻³.</div></div>
+<div id="qctl"><div class="seg"><button class="go" id="qgo">Έλεγχος</button></div><p class="msg" id="qm" aria-live="polite">Οι αριθμοί της προδιαγραφής είναι δεδομένα της άσκησης. Ξεκινήστε από το πεδίο: ποιο είναι το μικρότερο μήκος;</p><dl id="qr"></dl></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[{"titlos":"Θέμα 21.Θ1: αντιστάτης από νοθευμένο πυρίτιο (60 λεπτά)","ekfonisi":"Σε 2,00 kg λιωμένου πυριτίου προστίθενται 0,500 mg φωσφόρου, που κατανέμονται ομοιόμορφα και μένουν όλα στον κρύσταλλο. Αντιστάτης 10 × 2,0 × 0,50 mm συνδέεται σε 3,0 V. ρ = 2,33 g/cm³, n<sub>i</sub>(300 K) = 1,09·10¹⁶ m⁻³, A<sub>P</sub> = 30,97 g/mol. Ζητούνται: (α) η συγκέντρωση των δοτών, (β) η αγωγιμότητα και η αντίσταση στους 300 K, (γ) το ρεύμα και οι οπές στους 300 K, (δ) το ρεύμα στους 400 K, (ε) η θερμοκρασία όπου το n<sub>i</sub> φτάνει στο 1 % της νόθευσης.",
+"vimata":[
+{"titlos":"(α) Δότες","html":"Άτομα P: 0,500·10⁻³·6,022·10²³/30,97 = 9,72·10¹⁸.<br>Όγκος Si: 2,00/2330 = 8,58·10⁻⁴ m³.<br>N<sub>D</sub> = <b>1,133·10²² m⁻³</b>."},
+{"titlos":"(β) Αγωγιμότητα και αντίσταση","html":"μ<sub>e</sub> = 0,145/[1 + (N<sub>D</sub>/8,7·10²²)<sup>0,55</sup>] = 0,145/1,326 = 0,1094 m²/(V·s).<br>σ<sub>e</sub> = 1,133·10²²·1,602·10⁻¹⁹·0,1094 = <b>198 (Ω·m)⁻¹</b>.<br>R<sub>e</sub> = 0,010/(198·1,0·10⁻⁶) = <b>50,4 Ω</b>."},
+{"titlos":"(γ) Ρεύμα και οπές","html":"I = 3,0/50,4 = <b>59,5 mA</b>.<br>p<sub>h</sub> = n<sub>i</sub>²/N<sub>D</sub> = <b>1,05·10¹⁰ m⁻³</b>."},
+{"titlos":"(δ) Στους 400 K","html":"n<sub>i</sub> = 5,83·10¹⁸ m⁻³, πολύ μικρότερο από το N<sub>D</sub>. Οι φορείς μένουν ίδιοι.<br>Η ευκινησία πολλαπλασιάζεται με (400/300)<sup>−2,5</sup> = 0,487.<br>R<sub>e</sub> = 103 Ω και I = <b>29,0 mA</b>."},
+{"titlos":"(ε) Θερμοκρασία","html":"Θέλουμε n<sub>i</sub> = 1,13·10²⁰ m⁻³. Στους 470 K είναι 1,01·10²⁰ και στους 475 K 1,21·10²⁰.<br>T ≈ <b>473 K = 200 °C</b>."},
+{"titlos":"Έλεγχος","html":"Η ισχύς στους 300 K είναι 0,18 W. Στην καρτέλα «Νόθευση» βάλτε φωσφόρο 1,1 έως 1,3·10²² m⁻³ και διαβάστε την αγωγιμότητα."}]},
+{"titlos":"Θέμα 21.Θ2: απομονωμένος σταθμός με φωτοβολταϊκά (60 λεπτά)","ekfonisi":"60 κυψελίδες πυριτίου σε σειρά, η καθεμία με εμβαδόν 244 cm², J<sub>sc</sub> = 38,0 mA/cm², V<sub>oc</sub> = 0,680 V, FF = 0,800 στα 1000 W/m². N<sub>a</sub> = 1,0·10²² και N<sub>D</sub> = 1,0·10²⁵ m⁻³. Ζητούνται: (α) το δυναμικό επαφής στους 300 K, (β) η απόδοση, η μέγιστη ισχύς μίας κυψελίδας και το ποσοστό του ορίου 33,3 %, (γ) η ενέργεια σε πέντε ώρες, (δ) η μάζα LiFePO₄ και γραφίτη που την αποθηκεύει με 3,35 V ανά κυψέλη, (ε) η διατομή χάλκινου καλωδίου για απόσταση 12 m, 9,0 A και απώλειες έως 2 %.",
+"vimata":[
+{"titlos":"(α) Δυναμικό επαφής","html":"V<sub>bi</sub> = 0,02585·ln[10²²·10²⁵/(1,09·10¹⁶)²] = <b>0,888 V</b>. Το V<sub>oc</sub> είναι μικρότερο, όπως πρέπει."},
+{"titlos":"(β) Απόδοση και ισχύς","html":"η = 38,0·0,680·0,800/100 = <b>20,7 %</b>.<br>P = 0,2067·100·244 = 5040 mW = <b>5,04 W</b>.<br>20,7/33,3 = <b>62 %</b> του ορίου."},
+{"titlos":"(γ) Ενέργεια","html":"60·5,04 = 303 W. Σε 5 h: <b>1,51 kWh</b>."},
+{"titlos":"(δ) Ενεργά υλικά","html":"Φορτίο: 1513/3,35 = 452 Ah.<br>LiFePO₄ με 170 mAh/g: <b>2,66 kg</b>. Γραφίτης με 372 mAh/g: <b>1,21 kg</b>."},
+{"titlos":"(ε) Καλώδιο","html":"Μήκος 2·12 = 24 m. Απώλειες 0,02·303 = 6,05 W, άρα R<sub>e</sub> ≤ 6,05/9,0² = 0,0747 Ω.<br>S ≥ 1,724·10⁻⁸·24/0,0747 = 5,54·10⁻⁶ m² = <b>5,5 mm²</b>."},
+{"titlos":"Έλεγχος","html":"Με 6 mm² οι απώλειες είναι 5,6 W, δηλαδή 1,8 %. Η ειδική ενέργεια των ενεργών υλικών βγαίνει 391 Wh/kg, όπως στο Παράδειγμα 21.10."}]}]
+</script>
+<script type="text/plain" id="py"># Κεφάλαιο 21: φορείς, αγωγιμότητα πυριτίου και φωτοβολταϊκή κυψελίδα
+from math import exp, log, sqrt
+
+k, e = 8.617e-5, 1.602e-19            # eV/K, C
+
+def n_i(T):                           # ενδογενείς φορείς Si, m^-3
+    return 1.09e16*(T/300)**1.5*exp(-1.21/(2*k)*(1/T - 1/300))
+
+def mob(N, T=300):                    # ευκινησίες Si, m^2/(V s)
+    f = (T/300)**-2.5
+    return 0.145/(1+(N/8.7e22)**0.55)*f, 0.050/(1+(N/1e23)**0.57)*f
+
+def carriers(ND, NA, T):              # ουδετερότητα και n*p = n_i^2
+    d, ni = ND - NA, n_i(T)
+    if d >= 0:
+        n = d/2 + sqrt(d*d/4 + ni*ni)
+        return n, ni*ni/n
+    p = -d/2 + sqrt(d*d/4 + ni*ni)
+    return ni*ni/p, p
+
+def sigma(ND, NA, T):
+    n, p = carriers(ND, NA, T)
+    me, mh = mob(ND + NA, T)
+    return e*(n*me + p*mh)
+
+print("1. Si με N_D = 1e21 m^-3")
+print("  T(K)     n (m^-3)    p (m^-3)   sigma (1/Ohm m)")
+for T in (300, 350, 400, 450, 500, 550, 600):
+    n, p = carriers(1e21, 0, T)
+    print(f"  {T}   {n:10.2e}  {p:10.2e}   {sigma(1e21, 0, T):8.2f}")
+
+a, b = 1e19, 1e25                     # διχοτόμηση στον λογάριθμο
+for _ in range(60):
+    c = sqrt(a*b)
+    a, b = (c, b) if sigma(c, 0, 300) < 200 else (a, c)
+print(f"2. sigma = 200 στους 300 K: N_D = {a:.3e} m^-3")
+
+def cell(Jsc, J0, T):                 # ιδανική δίοδος με φως, mA/cm^2
+    v = k*T
+    Voc = v*log(Jsc/J0 + 1)
+    P = max((i*Voc/2000*(Jsc - J0*(exp(i*Voc/2000/v) - 1)), i*Voc/2000)
+            for i in range(2001))
+    return Voc, P[1], P[0], P[0]/(Voc*Jsc)
+
+print("3. Κυψελίδα με J_sc = 40 mA/cm^2")
+for T, J0 in ((300, 1e-10), (330, 1e-10*(n_i(330)/n_i(300))**2)):
+    Voc, Vm, P, FF = cell(40, J0, T)
+    print(f"  {T} K: Voc = {Voc:.3f} V  Vm = {Vm:.3f} V"
+          f"  P = {P:.1f} mW/cm^2  FF = {FF:.3f}")
+</script>
+<script type="text/plain" id="pyout">1. Si με N_D = 1e21 m^-3
+  T(K)     n (m^-3)    p (m^-3)   sigma (1/Ohm m)
+  300     1.00e+21    1.19e+11      21.39
+  350     1.00e+21    1.51e+14      14.55
+  400     1.00e+21    3.40e+16      10.42
+  450     1.00e+21    2.39e+18       7.79
+  500     1.07e+21    6.96e+19       6.53
+  550     1.73e+21    7.34e+20       9.35
+  600     4.26e+21    3.26e+21      20.40
+2. sigma = 200 στους 300 K: N_D = 1.143e+22 m^-3
+3. Κυψελίδα με J_sc = 40 mA/cm^2
+  300 K: Voc = 0.691 V  Vm = 0.608 V  P = 23.3 mW/cm^2  FF = 0.844
+  330 K: Voc = 0.631 V  Vm = 0.545 V  P = 20.7 mW/cm^2  FF = 0.822
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// ---------- κοινά του κεφαλαίου
+const OPT=249; // ελάχιστη επιφάνεια σε μm² για τύπο n, από εξαντλητική αναζήτηση στο πλέγμα των ρυθμιστικών (τύπος p: 615)
+const QE=1.602e-19,sup=s=>String(s).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||(c==='-'?'⁻':'')),sci=(x,n=2)=>{let e=Math.floor(Math.log10(x)+1e-9),m=x/10**e;if(+m.toFixed(n)>=10){m/=10;e++}return e===0?f(m,n):f(m,n)+'·10'+sup(e)};
+const rng=(a,b,n=120)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n),tick=(a,n)=>a.map(v=>[v,f(v,n)]),dec=a=>a.map(e=>[10**e,'10'+sup(e)]),sg=x=>x>=1000?f(x,0):x>=100?f(x,0):x>=10?f(x,1):x>=.01?f(x,x>=1?2:3):sci(x,1);
+const ni=T=>1.09e16*(T/300)**1.5*Math.exp(-1.21/(2*8.617e-5)*(1/T-1/300)),mob=(N,T)=>{const q=(T/300)**-2.5;return[.145/(1+(N/8.7e22)**.55)*q,.05/(1+(N/1e23)**.57)*q]};
+// τύπος: 0 καθαρό, 1 n, 2 p. Επιστρέφει [n, p, μe, μh, σ]
+const car=(m,N,T)=>{const i=ni(T);if(!m)N=0;const M=N/2+Math.sqrt(N*N/4+i*i),w=i*i/M,[a,b]=mob(N,T),n=m===2?w:M,p=m===2?M:w;return[n,p,a,b,QE*(n*a+p*b)]};
+function sliders(box,S,fn){const o={},h=document.createElement('div');h.innerHTML=S.map(([i,l,a,b,s,v])=>`<div class="sl"><label for="${i}">${l}</label><output id="${i}o" for="${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`).join('');$(box).prepend(h);
+ const up=()=>{for(const[i,,,,,,F]of S){o[i]=+$(i).value;$(i+'o').textContent=F(o[i])}};for(const[i]of S)$(i).oninput=()=>{up();fn(i)};up();o.sync=up;return o}
+const press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[k]===v)),conc=e=>sci(10**e,1)+' m⁻³',kel=v=>f(v,0)+' K';
+
+// ---------- 1. νόθευση
+{const v=view('nc',-62,20,3.9);let mode=1,on=1,C=[],raf=0,last=0;const X=3,Y=1,Z=2;if(v){v.target.set(X/2,Y/2,Z/2);VIEWS.push(v)}
+ const s=sliders('nctl',[['nN','Συγκέντρωση νόθευσης',19,24,.02,22,e=>sci(10**e)+' m⁻³'],['nT','Θερμοκρασία',250,475,5,300,kel]],k=>draw(k==='nN'));
+ // θέσεις διαμαντιού σε τέταρτα της ακμής
+ const A=[];for(let i=0;i<=4*X;i++)for(let j=0;j<=4*Y;j++)for(let k=0;k<=4*Z;k++){const S=i+j+k;if(i%2===0&&j%2===0&&k%2===0&&S%4===0||i%2&&j%2&&k%2&&S%4===3)A.push([i,j,k])}
+ const key=new Set(A.map(String)),D4=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+ for(let i=A.length;i--;){const a=A[i],z=a[0]%2?-1:1;if(!D4.some(e=>key.has(String(a.map((q,j)=>q+z*e[j]))))){key.delete(String(a));A.splice(i,1)}} // άτομα χωρίς δεσμό στο κομμάτι
+ // σταθερή σειρά αντικατάστασης, ώστε να μη «χοροπηδούν» τα άτομα
+ const SITE=[[6,2,4],[3,1,5],[9,1,3],[5,3,1],[10,2,6],[2,2,4],[7,1,7],[11,3,3],[4,2,2],[8,2,2]].map(a=>key.has(String(a))?a:A.reduce((m,b)=>Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])<Math.hypot(m[0]-a[0],m[1]-a[1],m[2]-a[2])?b:m)).filter((a,i,L)=>L.findIndex(b=>String(b)===String(a))===i);
+ const count=()=>mode?Math.max(1,Math.min(SITE.length,Math.round(1+(s.nN-19)*1.8))):0;
+ function build(){if(!v)return;const g=new THREE.Group(),si=mat(0x9db4c6),dp=mat(mode===1?0xf2a541:0x3fae9c),bd=mat(0xc3cfd8),n=count(),sub=new Set(SITE.slice(0,n).map(String)),P=a=>V(a[0]/4,a[1]/4,a[2]/4);
+  for(const a of A){const d=sub.has(String(a));ball(g,P(a),d?.105:.08,d?dp:si);if(a.every(q=>q%2===0))for(const e of D4){const b=a.map((q,i)=>q+e[i]);if(key.has(String(b)))rod(g,P(a),P(b),.022,bd)}}
+  const old=C;C=[];const el=mat(0x1f6fd1,{emissive:0x0a3a80,emissiveIntensity:.4}),ho=mat(0xe0312f,{emissive:0x701010,emissiveIntensity:.4});
+  for(let i=0;i<n;i++){const m=new THREE.Mesh(SG,mode===1?el:ho);m.scale.setScalar(.05);const p=old[i]?old[i].position:P(SITE[i]).add(V(.17,-.2,.12));m.position.copy(p);g.add(m);C.push(m)}
+  const ar=mat(0x657982);arrow(g,V(.6,-.55,-.35),V(X-.6,-.55,-.35),.022,ar);
+  v.set(g,[['πεδίο',[X/2,-.55,-.52],'#3e5563']])}
+ function draw(re){press('nm',mode);$('nN').disabled=!mode;const N=10**s.nN,T=s.nT,[n,p,a,b,g]=car(mode,N,T),g0=car(0,0,T)[4];if(re)build();
+  $('ncap').textContent=mode?`Στο σχήμα φαίνονται ${count()} άτομα ${mode===1?'P':'B'} σε ${A.length}. Στην πραγματικότητα υπάρχει ένα ανά ${sci(4.995e28/N,1)} άτομα πυριτίου. Γι' αυτό το σχήμα είναι ποιοτικό.`:'Ένα ζεύγος φορέων αντιστοιχεί σε '+sci(4.995e28/n,1)+' άτομα. Σε τόσο μικρό κομμάτι δεν θα βλέπατε κανένα.';
+  const L=[...Array(61)].map((_,i)=>10**(19+i/12));plot('np',{xr:[1e19,1e24],yr:[1e-4,1e4],lx:1,ly:1,xl:'νόθευση (m⁻³)',yl:'αγωγιμότητα (Ω·m)⁻¹',xt:dec([19,20,21,22,23,24]),yt:dec([-4,-2,0,2,4]),curves:[{d:L.map(q=>[q,car(1,q,T)[4]])},{d:L.map(q=>[q,car(2,q,T)[4]]),c:'#E0312F'},{d:[[1e19,g0],[1e24,g0]],c:'#7a8b95',w:1.6,dash:1}],pts:[[mode?N:1e19,Math.max(g,1e-4),mode===1?'#1F6FD1':mode?'#E0312F':'#7a8b95']]});
+  rows('nr',[['Ηλεκτρόνια n<sub>e</sub>',sci(n)+' m⁻³'],['Οπές p<sub>h</sub>',sci(p)+' m⁻³'],['Ευκινησία ηλεκτρονίων',f(a,4)+' m²/(V·s)'],['Ευκινησία οπών',f(b,4)+' m²/(V·s)'],['Αγωγιμότητα σ<sub>e</sub>',(g<.01||g>=1e4?sci(g):sg(g))+' (Ω·m)⁻¹'],['Σε σχέση με το καθαρό',mode?sci(g/g0,1)+' φορές':'1']]);
+  const e=$('nm');e.className='msg';if(!mode)e.textContent='Καθαρό πυρίτιο: κάθε ηλεκτρόνιο αφήνει μία οπή. Θερμάνετέ το και δείτε την αγωγιμότητα να ανεβαίνει.';else if(Math.abs(g/200-1)<.03&&T===300){e.classList.add('ok');e.textContent='Σωστά: περίπου 200 (Ω·m)⁻¹ στους 300 K. Είναι το Παράδειγμα 21.5.'}else if(ni(T)>.1*N){e.classList.add('no');e.textContent='Οι ενδογενείς φορείς πλησιάζουν τη νόθευση. Το υλικό παύει να συμπεριφέρεται ως νοθευμένο.'}else e.textContent=`Φορείς πλειονότητας: ${mode===1?'ηλεκτρόνια':'οπές'}. Στόχος: βρείτε τη νόθευση που δίνει 200 (Ω·m)⁻¹ στους 300 K, πρώτα με P και μετά με B.`}
+ function loop(t){raf=0;if(!on||!v||!$('s-nothefsi').classList.contains('on'))return;const dt=Math.min(.05,(t-last)/1e3||0);last=t;const w=mob(10**s.nN,s.nT)[mode===2?1:0]/.145;
+  for(const m of C){const q=m.position;q.x+=(mode===2?1:-1)*(.22+.9*w)*dt+(Math.random()-.5)*.03;q.y+=(Math.random()-.5)*.035;q.z+=(Math.random()-.5)*.035;q.y=Math.max(-.12,Math.min(Y+.12,q.y));q.z=Math.max(-.1,Math.min(Z+.1,q.z));if(q.x<-.2)q.x=X+.2;if(q.x>X+.2)q.x=-.2}v.draw();raf=requestAnimationFrame(loop)}
+ const start=()=>{if(!raf&&on)raf=requestAnimationFrame(loop)};
+ document.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.nm;C=[];draw(1)});$('ngo').onclick=()=>{on=1-on;$('ngo').textContent='Πεδίο: '+(on?'ανοιχτό':'κλειστό');start()};
+ addEventListener('hashchange',()=>setTimeout(start,50));if(matchMedia('(prefers-reduced-motion: reduce)').matches){on=0;$('ngo').textContent='Πεδίο: κλειστό'}draw(1);setTimeout(start,100)}
+
+// ---------- 2. θερμοκρασία
+{const s=sliders('tctl',[['tT','Θερμοκρασία',250,600,5,300,v=>f(v,0)+' K, '+f(v-273,0).replace('-','−')+' °C'],['tc','Νικέλιο στον χαλκό',0,3,.1,1,v=>f(v,1)+' % ατ.'],['tN','Νόθευση πυριτίου με P',20,23,.1,21,conc]],draw);
+ const rt=T=>1.724*(1+.00393*(T-293)),TT=rng(250,600,140),xt=[300,400,500,600].map(v=>[v,String(v)]);
+ function draw(){const T=s.tT,c=s.tc/100,ri=123*c*(1-c),r=rt(T)+ri,N=10**s.tN,q=t=>car(1,N,t),[n,p,,,g]=q(T);
+  plot('tp1',{H:270,xr:[250,600],yr:[0,9],xl:'θερμοκρασία (K)',yl:'ρₑ (10⁻⁸ Ω·m)',xt,yt:tick([0,2,4,6,8],0),curves:[{d:TT.map(t=>[t,rt(t)]),c:'#7a8b95',w:1.8},{d:TT.map(t=>[t,rt(t)+ri]),c:'#D98323'}],pts:[[T,r]]});
+  plot('tp2',{H:300,xr:[250,600],yr:[1e14,1e24],ly:1,xl:'θερμοκρασία (K)',yl:'φορείς (m⁻³)',xt,yt:dec([14,16,18,20,22,24]),curves:[{d:TT.map(t=>[t,ni(t)]),c:'#7a8b95',w:1.8,dash:1},{d:TT.map(t=>[t,q(t)[1]]),c:'#E0312F'},{d:TT.map(t=>[t,q(t)[0]])}],pts:[[T,n,'#1F6FD1']]});
+  plot('tp3',{H:270,xr:[250,600],yr:[.1,1e4],ly:1,xl:'θερμοκρασία (K)',yl:'σₑ (Ω·m)⁻¹',xt,yt:dec([-1,0,1,2,3,4]),curves:[{d:TT.map(t=>[t,q(t)[4]])}],pts:[[T,g,'#1F6FD1']]});
+  rows('tr',[['Χαλκός: θερμική ρ<sub>t</sub>',f(rt(T),2)+'·10⁻⁸ Ω·m'],['Χαλκός: προσμίξεις ρ<sub>i</sub>',f(ri,2)+'·10⁻⁸ Ω·m'],['Χαλκός: αγωγιμότητα',sci(1e8/r)+' (Ω·m)⁻¹'],['Si: ηλεκτρόνια',sci(n)+' m⁻³'],['Si: οπές',sci(p)+' m⁻³'],['Si: αγωγιμότητα',sg(g)+' (Ω·m)⁻¹'],['Si: n<sub>i</sub>/N<sub>D</sub>',ni(T)/N<.001?sci(ni(T)/N,1):sg(ni(T)/N)]]);
+  const x=ni(T)/N,e=$('tm');e.className='msg';if(x<.1)e.textContent='Εξωγενής περιοχή: οι φορείς είναι σταθεροί. Μέταλλο και ημιαγωγός άγουν και οι δύο λιγότερο όσο θερμαίνονται.';else if(x<1)e.textContent='Μετάβαση: οι ενδογενείς φορείς μετρούν πια. Η αγωγιμότητα του πυριτίου σταματά να πέφτει.';else{e.classList.add('no');e.textContent='Ενδογενής περιοχή: οι φορείς ξεπέρασαν τη νόθευση. Μια δίοδος ή ένα τρανζίστορ δεν λειτουργεί πια σωστά.'}}
+ draw()}
+
+// ---------- 3. δίοδος και φωτοβολταϊκό. Πίνακας [Eg, Jsc σε mA/cm², J0 σε mA/cm²] από ASTM G173 AM1.5G, 298 K
+{const Q=[[.5,66.75,3.983e-4],[.6,62.2,1.15e-5],[.7,60.7,3.155e-7],[.8,54.46,8.331e-9],[.9,52.06,2.136e-10],[1,48.22,5.348e-12],[1.1,44.23,1.314e-13],[1.2,39.99,3.178e-15],[1.3,35.82,7.584e-17],[1.4,32.88,1.789e-18],[1.5,28.97,4.18e-20],[1.6,25.47,9.683e-22],[1.7,22.46,2.226e-23],[1.8,19.65,5.082e-25],[1.9,16.97,1.153e-26],[2,14.59,2.604e-28],[2.1,12.48,5.85e-30],[2.2,10.62,1.308e-31],[2.3,8.958,2.914e-33],[2.4,7.505,6.467e-35],[2.5,6.201,1.43e-36]],vt=8.617e-5*298;
+ const s=sliders('dctl',[['dG','Φως',0,1000,50,1000,v=>v?f(v,0)+' W/m²':'σκοτάδι'],['dE','Χάσμα E<sub>g</sub>',.5,2.5,.1,1.1,v=>f(v,1)+' eV'],['dq','Ακτινοβόλος επανασύνδεση',-8,0,.5,-2,v=>v>-2.1?(v===0?'100 %':f(100*10**v,v>-1.1?0:0)+' %'):sci(100*10**v,0)+' %'],['dV','Τάση',0,2.4,.01,.6,v=>f(v,2)+' V']],draw);
+ const cell=(i,k,G)=>{const[,J,j0]=Q[i],L=J*G/1e3,I0=j0/10**k,J_=V=>L-I0*(Math.exp(V/vt)-1),oc=L?vt*Math.log(L/I0+1):0;let a=0,b=oc;for(let n=0;n<60;n++){const m=(a+b)/2;J_(m)-m*I0*Math.exp(m/vt)/vt>0?a=m:b=m}return{L,I0,J:J_,oc,vm:a,pm:a*J_(a)}},idx=()=>Math.round((s.dE-.5)*10);
+ const lim=Q.map((q,i)=>[q[0],cell(i,0,1000).pm]);
+ function draw(){const c=cell(idx(),s.dq,s.dG),j=c.J(s.dV),X=Math.max(.6,Math.ceil((vt*Math.log(Q[idx()][1]/c.I0+1)+.1)*5)/5),top=80,xs=rng(0,X,600);
+  plot('dp1',{xr:[0,X],yr:[-40,top],xl:'τάση (V)',yl:'ρεύμα (mA/cm²)',xt:rng(0,X,Math.round(X/(X>1.4?.4:.2))).map(v=>[v,f(v,1)]),yt:[-40,-20,0,20,40,60,80].map(v=>[v,String(v).replace('-','−')]),curves:[...(j>0?[{d:[[0,0],[0,j],[s.dV,j],[s.dV,0]],c:'none',fill:'rgba(242,165,65,.35)'}]:[]),{d:[[0,0],[X,0]],c:'#7a8b95',w:1.2},{d:xs.map(v=>[v,Math.max(-1e3,c.J(v))])}],pts:j>=-40&&s.dV<=X?[[s.dV,j]]:[]});
+  plot('dp2',{H:300,xr:[.5,2.5],yr:[0,40],xl:'ενεργειακό χάσμα (eV)',yl:'απόδοση (%)',xt:tick([.5,1,1.5,2,2.5],1),yt:tick([0,10,20,30,40],0),curves:[{d:lim},{d:Q.map((q,i)=>[q[0],cell(i,s.dq,1000).pm]),c:'#D98323'}],pts:[[s.dE,cell(idx(),s.dq,1000).pm]]});
+  const p=j*s.dV;rows('dr',[['Ρεύμα από το φως J<sub>sc</sub>',f(c.L,1)+' mA/cm²'],['Ανάστροφο ρεύμα J₀',sci(c.I0,1)+' mA/cm²'],['Τάση V<sub>oc</sub>',s.dG?f(c.oc,3)+' V':'–'],['Συντελεστής FF',s.dG?f(c.pm/c.oc/c.L,3):'–'],['Μέγιστη ισχύς',f(c.pm,1)+' mW/cm²'],['Απόδοση',s.dG?f(c.pm/s.dG*1e3,1)+' %':'–'],['Ισχύς στην τάση σας',Math.abs(p)<1e4?f(p,1).replace('-','−')+' mW/cm²':'η δίοδος καίγεται']]);
+  const e=$('dm');e.className='msg';if(!s.dG)e.textContent='Σκοτάδι: μια απλή δίοδος. Αυξήστε την τάση. Το ρεύμα δεκαπλασιάζεται κάθε 60 mV περίπου.';else if(j<0){e.classList.add('no');e.textContent='Η τάση ξεπέρασε το V'+'oc. Η κυψελίδα καταναλώνει ισχύ αντί να δίνει.'}else if(p>.995*c.pm){e.classList.add('ok');e.textContent='Βρίσκεστε στη μέγιστη ισχύ, στο «γόνατο» της καμπύλης.'+(s.dq===0?' Με 100 % ακτινοβόλο επανασύνδεση φτάσατε και το θεωρητικό όριο.':'')}else e.textContent='Μετακινήστε την τάση ώσπου το ορθογώνιο να γίνει μέγιστο. Μετά δοκιμάστε άλλο χάσμα: λιγότερο ρεύμα, περισσότερη τάση.'}
+ $('dmx').onclick=()=>{$('dV').value=cell(idx(),s.dq,s.dG||1000).vm.toFixed(2);s.sync();draw()};draw()}
+
+// ---------- 4. πρόκληση: αντιστάτης
+{let mode=0,best=0;const s=sliders('qctl',[['qN','Νόθευση',21,23,.01,22,v=>sci(10**v)+' m⁻³'],['qL','Μήκος L',10,200,1,100,v=>f(v,0)+' μm'],['qW','Πλάτος W',1,60,.1,20,v=>f(v,1)+' μm']],draw);
+ const R=T=>s.qL/(car(mode+1,10**s.qN,T)[4]*s.qW*1e-6)/1e3; // kΩ, πάχος 1 μm
+ function draw(){press('qt',mode);plot('qp1',{H:230,xr:[0,210],yr:[0,64],xl:'μm',yl:'μm',xt:tick([0,50,100,150,200],0),yt:tick([0,20,40,60],0),curves:[{d:[[0,0],[s.qL,0],[s.qL,s.qW],[0,s.qW],[0,0]],c:mode?'#E0312F':'#1F6FD1',fill:mode?'rgba(224,49,47,.25)':'rgba(31,111,209,.25)'}]});
+  const T=rng(250,500,80),mx=Math.max(...T.map(R)),top=[20,40,60,80,100,120,160,200].find(q=>q>=mx)||200;plot('qp2',{H:270,xr:[250,500],yr:[0,top],xl:'θερμοκρασία (K)',yl:'αντίσταση (kΩ)',xt:[250,300,350,400,450,500].map(v=>[v,String(v)]),yt:tick([0,.25,.5,.75,1].map(q=>q*top),0),curves:[{d:[[250,10],[500,10]],c:'#7a8b95',w:1.4,dash:1},{d:T.map(t=>[t,R(t)])}],pts:R(300)<=top?[[300,R(300)]]:[]})}
+ document.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{mode=+b.dataset.qt;draw()});
+ $('qgo').onclick=()=>{const r=R(300),E=5/s.qL,S=s.qL*s.qW,P=25/r/S*1e3,x=ni(500)/10**s.qN,B=[],e=$('qm');e.className='msg'; // P σε W/mm²
+  if(Math.abs(r-10)>.2)B.push(`Η αντίσταση είναι ${f(r,2)} kΩ. Αλλάξτε τον λόγο L/W ή τη νόθευση.`);if(E>.1+1e-9)B.push(`Το πεδίο είναι ${f(E,2)} MV/m. Χρειάζεται μεγαλύτερο μήκος.`);if(P>10.0001)B.push(`Εκλύονται ${f(P,1)} W/mm². Χρειάζεται μεγαλύτερη επιφάνεια.`);if(x>.01)B.push(`Στους 500 K το nᵢ είναι ${f(100*x,1)} % της νόθευσης. Αυξήστε τη νόθευση.`);
+  if(B.length){e.classList.add('no');e.innerHTML='<b>Όχι ακόμη.</b> '+B.join(' ')}else{if(!best||S<best)best=S;e.classList.add('ok');e.innerHTML=`<b>Σωστό.</b> Επιφάνεια ${f(S,0)} μm². `+(S<=OPT*1.03?'Είναι πρακτικά η ελάχιστη: εδώ σας σταματά η ισχύς.':mode?'Με βόριο το ελάχιστο είναι περίπου 615 μm². Τι κερδίζετε με πιο ευκίνητους φορείς;':'Γίνεται και μικρότερη. Ποια προδιαγραφή έχει ακόμη περιθώριο;')}
+  rows('qr',[['Αντίσταση στους 300 K',f(r,2)+' kΩ'],['Αντίσταση στους 500 K',f(R(500),1)+' kΩ'],['Πεδίο',f(E,3)+' MV/m'],['Ισχύς ανά επιφάνεια',f(P,2)+' W/mm²'],['n<sub>i</sub>/N στους 500 K',f(100*x,2)+' %'],['Επιφάνεια',f(S,0)+' μm²'],['Καλύτερη δική σας',best?f(best,0)+' μm²':'–']])};
+ draw()}
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

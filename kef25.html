@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Ψηφιακά εργαστήρια: πέντε εικονικά πειράματα</title>
+<meta name="description" content="Εικονικό εργαστήριο υλικών με δικό σας δείγμα: περίθλαση ακτίνων Χ, μεταλλογραφία, φάσεις και μικροδομή, βαφή και Jominy, κελί διάβρωσης, πρόκληση ταυτοποίησης.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Ψηφιακά εργαστήρια: πέντε εικονικά πειράματα</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 25 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#xrd">Περίθλαση</a><a href="#metallo">Μεταλλογραφία</a><a href="#faseis">Φάσεις</a><a href="#jominy">Jominy</a><a href="#keli">Κελί</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.seedbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}.seedbar label{margin:0}.seedbar input{width:9em;display:block}.cap{font-size:14px;color:var(--mut);margin:6px 0 12px}.tw{overflow-x:auto;background:var(--card);border-radius:10px;padding:4px 10px;margin:8px 0}.tw table{border-collapse:collapse;font-size:14.5px;width:100%;font-variant-numeric:tabular-nums}.tw td,.tw th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tw td:nth-child(2),.tw th:nth-child(2){text-align:left}.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 10px}.ans label{flex:1 1 7.5em}.ans input{width:100%;font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}#fp{width:100%;height:auto;aspect-ratio:3/2;cursor:default}#mp{cursor:crosshair;border-radius:10px;background:#fff;display:block;width:100%;height:auto}</style>
+<section id="s-xrd"><h2>Εικονική περίθλαση ακτίνων Χ</h2><p>Άγνωστο μέταλλο, ακτινοβολία Cu Kα (0,15406 nm). Το όργανο έχει σταθερό σφάλμα μηδενός και μικρό τυχαίο θόρυβο.</p><div class="seedbar"></div>
+<div class="two"><div><svg id="xp" role="img" aria-label="Διάγραμμα περίθλασης"></svg><div class="stage"><canvas id="cx"></canvas><span class="hint">Σύρετε για περιστροφή</span></div></div>
+<div><div class="seg"><button data-xs="0">Το δείγμα μου</button><button data-xs="1">Πρότυπο Si</button></div><div class="sl"><label for="xt">Ανιχνευτής 2θ</label><output id="xtv"></output><input type="range" id="xt" min="20" max="150" step="0.01" value="20"></div>
+<div class="seg"><button id="xb">Προηγούμενη κορυφή</button><button id="xn">Επόμενη κορυφή</button><button class="go" id="xgo">Μέτρηση</button></div><p class="msg" id="xm" aria-live="polite"></p>
+<div class="ans"><label>a (nm)<input id="xa" inputmode="decimal"></label><label>D<sub>c</sub> (nm)<input id="xD" inputmode="decimal"></label><button id="xck">Έλεγχος</button><button id="xrv">Αποκάλυψη</button></div>
+<p class="cap">Πρότυπο Si: a = 0,5431 nm, κορυφές 111, 220, 311. Εύρος οργάνου 0,12°, που αφαιρείται τετραγωνικά.</p></div></div><h3>Πίνακας μετρήσεων</h3><div id="xrdT"></div></section>
+<section id="s-metallo"><h2>Εικονική μεταλλογραφία</h2><p>Μετρήστε πόσες φορές οι κόκκινες γραμμές κόβουν όρια κόκκων. Κάθε νέο πεδίο είναι άλλη περιοχή του ίδιου δοκιμίου.</p><div class="seedbar"></div>
+<div class="two"><div><svg id="mp" role="img" aria-label="Μικρογραφία με γραμμές μέτρησης"></svg><p class="cap" id="mi"></p></div>
+<div><div class="seg"><button data-mk="1">1 γραμμή</button><button data-mk="3">3 γραμμές</button><button data-mk="5">5 γραμμές</button></div><div class="seg"><button class="go" id="mown">Καταγραφή δική μου</button><button id="maut">Μέτρηση από το πρόγραμμα</button></div><div class="seg"><button id="mpv">Προηγούμενο πεδίο</button><button id="mnx">Επόμενο πεδίο</button></div><p class="msg" id="mm" aria-live="polite"></p>
+<div class="ans"><label>G<input id="mG" inputmode="decimal"></label><button id="mck">Έλεγχος</button><button id="mrv">Αποκάλυψη</button></div><p class="cap">L̄ = L<sub>T</sub>/P και G = −6,644 log L̄ − 3,288, με το L̄ σε mm.</p></div></div><h3>Πίνακας μετρήσεων</h3><div id="metT"></div></section>
+<section id="s-faseis"><h2>Από το διάγραμμα φάσεων στη μικροδομή</h2><p>Προβλέψτε το κλάσμα όγκου με τον κανόνα του μοχλού και μετά μετρήστε το με 96 σημεία πάνω στη μικρογραφία.</p><div class="seedbar"></div>
+<div class="two"><div><div class="stage"><canvas id="fp"></canvas></div><p class="cap" id="fi"></p><svg id="fd" role="img" aria-label="Διάγραμμα φάσεων"></svg><p class="cap">Ίδιες γραμμές με τα Κεφάλαια 10 και 11, με ευθύγραμμα τμήματα ανάμεσα σε γνωστά σημεία. Κάτω από την οριζόντια γραμμή δεν δείχνουμε την αλλαγή της διαλυτότητας.</p></div>
+<div><div class="seg"><button data-fo="0">Ρυθμίζω εγώ</button><button data-fo="1">Το δείγμα μου</button></div><div id="fk"><label for="fs">Σύστημα</label><select id="fs"></select><div class="sl"><label for="fc">Σύσταση C₀</label><output id="fcv"></output><input type="range" id="fc"></div><div class="sl"><label for="ft">Θερμοκρασία</label><output id="ftv"></output><input type="range" id="ft" step="1"></div></div>
+<div class="ans"><label>Πρόβλεψη V (%)<input id="fv" inputmode="decimal"></label><button class="go" id="fgo">Μέτρηση</button><button id="fnx">Άλλο πεδίο</button></div><p class="msg" id="fm" aria-live="polite"></p>
+<div class="ans"><label>C₀ δείγματος (% κ.β.)<input id="fa" inputmode="decimal"></label><button id="fck">Έλεγχος</button><button id="frv">Αποκάλυψη</button></div></div></div><h3>Πίνακας μετρήσεων</h3><div id="fasT"></div></section>
+<section id="s-jominy"><h2>Εικονική βαφή και δοκιμή Jominy</h2><p>Η ράβδος θερμαίνεται, μπαίνει στη συσκευή και βάφεται με νερό στο κάτω άκρο. Μετράμε σκληρότητα κατά μήκος.</p><div class="seedbar"></div>
+<div class="two"><div><div class="stage"><canvas id="cj"></canvas><span class="hint">Σύρετε για περιστροφή</span></div><svg id="jp" role="img" aria-label="Καμπύλη Jominy"></svg><p class="cap" id="jl"></p></div>
+<div><div class="seg"><button data-jo="0">Γνωστός χάλυβας</button><button data-jo="1">Το δείγμα μου</button></div><div id="jk"><label for="js">Χάλυβας</label><select id="js"></select></div><div class="sl"><label for="jT">Θερμοκρασία ωστενιτοποίησης</label><output id="jTv"></output><input type="range" id="jT" min="700" max="950" step="5" value="780"></div><div class="sl"><label for="jx">Θέση x<sub>J</sub></label><output id="jxv"></output><input type="range" id="jx" min="1.5" max="50" step="0.5" value="10"></div>
+<div class="seg"><button class="go" id="jgo">Μέτρηση</button><button id="jcu" aria-pressed="false">Προβλέψεις για 0,40 % C</button></div><dl id="jr"></dl><p class="msg" id="jm" aria-live="polite"></p>
+<div class="ans"><label>Το δείγμα είναι<select id="ja"><option>1040</option><option>5140</option><option>8640</option><option>4140</option><option>4340</option></select></label><button id="jck">Έλεγχος</button><button id="jrv">Αποκάλυψη</button></div>
+<p class="cap">Καμπύλες: ο πίνακας Jominy του Κεφαλαίου 13 με γραμμική παρεμβολή, συν θόρυβο 0,8 HRC. Χρώμα ράβδου: από μπλε (μαλακό) σε κόκκινο (σκληρό).</p></div></div><h3>Πίνακας μετρήσεων</h3><div id="jomT"></div></section>
+<section id="s-keli"><h2>Εικονικό κελί διάβρωσης</h2><p>Δοκίμιο 100 × 50 × 3 mm σε θαλασσινό νερό με pH 8,1. Ζυγίζουμε πριν και μετά. Κάθε αριθμός δείγματος έχει δικό του νερό, άρα δικό του οριακό ρεύμα οξυγόνου.</p><div class="seedbar"></div>
+<div class="two"><div><svg id="kp" role="img" aria-label="Απώλεια μάζας με τον χρόνο"></svg><p class="cap">Ο καθαρισμός πριν από το δεύτερο ζύγισμα αφαιρεί πάντα λίγη επιπλέον μάζα.</p><dl id="kr"></dl></div>
+<div><label for="km">Δοκίμιο</label><select id="km"></select><div class="sl"><label for="kq">Εμβαδό χαλκού προς δοκίμιο</label><output id="kqv"></output><input type="range" id="kq" min="0" max="20" step="0.5" value="0"></div><div class="sl"><label for="kt">Χρόνος έκθεσης</label><output id="ktv"></output><input type="range" id="kt" min="5" max="180" step="5" value="30"></div>
+<div class="seg"><button class="go" id="kgo">Μέτρηση</button><button id="kft" aria-pressed="false">Ευθεία ελαχίστων τετραγώνων</button></div><p class="msg" id="kmm" aria-live="polite"></p>
+<div class="ans"><label>CPR (mm/έτος)<input id="ka" inputmode="decimal"></label><button id="kck">Έλεγχος</button><button id="krv">Αποκάλυψη</button></div><p class="cap">Ίδιες εξισώσεις και διδακτικές κινητικές σταθερές με το Κεφάλαιο 23.</p></div></div><h3>Πίνακας μετρήσεων</h3><div id="kelT"></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: ποιο υλικό είναι;</h2><p>Έχετε 12 ώρες εργαστηρίου και οκτώ υποψήφιους. Αγοράστε όσα πειράματα χρειάζεστε και απαντήστε με τεκμήρια από δύο τουλάχιστον.</p><div class="seedbar"></div>
+<div class="two"><div><h3>Πειράματα</h3><div class="seg"><button data-pt="0">Δυναμικό στη θάλασσα (1 h)</button><button data-pt="2">Μεταλλογραφία (2 h)</button><button data-pt="1">Περίθλαση (3 h)</button><button data-pt="3">Jominy (5 h)</button></div><div class="sl"><label for="px">Θέση μέτρησης Jominy</label><output id="pxv"></output><input type="range" id="px" min="1.5" max="50" step="0.5" value="20"></div><div id="proT"></div></div>
+<div><div class="seg"><button data-pu="1">Άγνωστο 1</button><button data-pu="2">Άγνωστο 2</button><button data-pu="3">Άγνωστο 3</button></div><dl id="pr"></dl><p class="msg" id="pm" aria-live="polite"></p><label for="pa">Η απάντησή σας</label><select id="pa"></select><div class="seg" style="margin-top:10px"><button class="go" id="pgo">Υποβολή</button></div>
+<p class="cap">Υποψήφιοι: χαλκός, κράμα αλουμινίου ανόδων, χάλυβες 1030, 1040, 1060, 5140, 4140, 4340. Για τη μεταλλογραφία οι χάλυβες είναι ανοπτημένοι. Οι καμπύλες Jominy των 1030 και 1060 είναι εκτίμηση με τον τύπο του Just. Η περίθλαση έχει ήδη διορθωμένο μηδέν.</p></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[
+ {
+  "titlos": "Θέμα 25.Θ1: άγνωστο κυβικό μέταλλο (60 λεπτά)",
+  "ekfonisi": "Από άγνωστο κυβικό μέταλλο υπάρχουν διάγραμμα περίθλασης και μικρογραφία (δείγμα 55 του εργαστηρίου). Με Cu Kα (0,15406 nm) το πρότυπο πυριτίου έδωσε 28,61, 47,42 και 56,23°, αντί για 28,44, 47,30 και 56,12°. Οι τρεις πρώτες κορυφές του δείγματος διαβάζονται στις 44,62, 51,94 και 76,49°. Η πρώτη έχει εύρος 0,637° και το όργανο 0,12°. Σε τρία πεδία, με L<sub>T</sub> = 1050 μm στο καθένα, μετρήθηκαν 58, 58 και 62 τομές. Ακμές (nm): Al 0,4050, Cu 0,3615, Ni 0,3524, Fe 0,2866, Cr 0,2885. Ζητούνται: (α) το σφάλμα μηδενός, (β) ο τύπος πλέγματος, η ακμή και το μέταλλο, (γ) το μέγεθος κρυσταλλίτη, (δ) τα L̄ ± u<sub>95</sub> και G ± u<sub>G</sub>, με t<sub>95</sub> = 4,303, (ε) γιατί τα μεγέθη των (γ) και (δ) διαφέρουν τόσο.",
+  "vimata": [
+   {
+    "titlos": "(α) Μηδέν",
+    "html": "Διαφορές +0,17, +0,12, +0,11.<br>Μέση τιμή: 2θ₀ = <b>+0,13°</b>."
+   },
+   {
+    "titlos": "(β) Πλέγμα, ακμή, μέταλλο",
+    "html": "Διορθωμένες γωνίες 44,49, 51,81, 76,36°.<br>Λόγοι sin²θ: 1, 1,33, 2,67, δηλαδή 3:4:8. Άρα <b>FCC</b>.<br>a = 0,15406·√8/(2·sin 38,18°) = <b>0,3525 nm</b>. Το νικέλιο έχει 0,3524 nm, άρα <b>νικέλιο</b>."
+   },
+   {
+    "titlos": "(γ) Κρυσταλλίτης",
+    "html": "β = √(0,637² − 0,12²) = 0,626° = 0,01092 rad.<br>D<sub>c</sub> = 0,9·0,15406/(0,01092·cos 22,2°) = <b>13,7 nm</b>."
+   },
+   {
+    "titlos": "(δ) Μέγεθος κόκκου",
+    "html": "L̄ = 18,10, 18,10, 16,94 μm. Μέση τιμή 17,7, s = 0,67, u<sub>95</sub> = 4,303·0,67/√3 = 1,7 μm.<br>G = −6,644·log 0,0177 − 3,288 = <b>8,35</b>, u<sub>G</sub> = 2,885·1,7/17,7 = <b>0,27</b>."
+   },
+   {
+    "titlos": "(ε) Δύο μεγέθη",
+    "html": "Η περίθλαση μετρά περιοχές που σκεδάζουν συμφασικά. Το οπτικό μικροσκόπιο δείχνει τα όρια που προσβλήθηκαν. Ένας κόκκος 18 μm μπορεί να περιέχει χιλιάδες υποπεριοχές των 14 nm."
+   }
+  ]
+ },
+ {
+  "titlos": "Θέμα 25.Θ2: παραλαβή κράματος και χάλυβα (60 λεπτά)",
+  "ekfonisi": "Προμηθευτής παραδίδει κράμα Pb–Sn με πιστοποιητικό 29,8 % κ.β. Sn και ράβδο άγνωστου χάλυβα με 0,40 % C (δείγμα 14 του εργαστηρίου). Στο Pb–Sn, λίγο κάτω από τους 183 °C, τέσσερα πεδία έδωσαν 72, 63, 67 και 66 σημεία από 96 σε πρωτογενή α. Δίνονται C<sub>α</sub> = 18,3, C<sub>e</sub> = 61,9 %, ρ<sub>α</sub> = 10,29, ρ<sub>e</sub> = 8,44 g/cm³ και t<sub>95</sub> = 3,182. Στη δοκιμή Jominy μετρήθηκαν 39,0, 34,0, 32,5 και 29,0 HRC στα 15, 20, 25 και 30 mm, με θόρυβο σ₀ = 0,8 HRC. Προβλέψεις στις ίδιες θέσεις: 5140: 39, 35, 32, 30. 8640: 45, 39,5, 36,5, 34,5. 4140: 50,5, 47, 43,5, 41. Ζητούνται: (α) τα W<sub>α</sub> και V<sub>α</sub>, (β) το P<sub>P</sub> ± u<sub>95</sub> και η σύγκριση, (γ) η σύσταση από τη μέτρηση, (δ) ο χάλυβας με αριθμητικό κριτήριο, (ε) αν μία μέτρηση στα 15 mm εγγυάται τουλάχιστον 38 HRC και πόσες χρειάζονται για u<sub>95</sub> ≤ 1 HRC.",
+  "vimata": [
+   {
+    "titlos": "(α) Πρόβλεψη",
+    "html": "W<sub>α</sub> = (61,9 − 29,8)/(61,9 − 18,3) = <b>0,736</b>.<br>V<sub>α</sub> = (0,736/10,29)/(0,736/10,29 + 0,264/8,44) = <b>0,696</b>."
+   },
+   {
+    "titlos": "(β) Μέτρηση",
+    "html": "75,0, 65,6, 69,8, 68,8 %. Μέση τιμή 69,8, s = 3,9, u<sub>95</sub> = 3,182·3,9/2 = <b>6,2 %</b>.<br>Η πρόβλεψη 69,6 % είναι μέσα στο διάστημα."
+   },
+   {
+    "titlos": "(γ) Σύσταση",
+    "html": "Για 69,8 %: W<sub>α</sub> = 0,738, C₀ = 61,9 − 0,738·43,6 = 29,7 %.<br>Στα άκρα 32,2 και 27,3. Άρα <b>(29,7 ± 2,5) % Sn</b>."
+   },
+   {
+    "titlos": "(δ) Χάλυβας",
+    "html": "Από 5140: 0, −1,0, +0,5, −1,0, απόκλιση 0,75 HRC.<br>Από 8640: −6,0, −5,5, −4,0, −5,5, απόκλιση 5,3 HRC. Άρα <b>5140</b>."
+   },
+   {
+    "titlos": "(ε) Εγγύηση",
+    "html": "u<sub>95</sub> = 1,96·0,8 = 1,6 HRC. Κάτω άκρο 37,4 &lt; 38, άρα <b>δεν αρκεί</b>.<br>1,96·0,8/√n ≤ 1 δίνει n ≥ 2,5, δηλαδή <b>τρεις</b> μετρήσεις."
+   }
+  ]
+ }
+]</script>
+<script type="text/plain" id="py">from math import sqrt, sin, asin, radians, degrees
+M = 2147483647                             # 2^31 - 1
+
+def key(*p):                               # ακέραιοι σε έναν αριθμό εκκίνησης
+    s = 1
+    for q in p + (0, 0, 0, 0):
+        s = ((s ^ (s >> 11))*16807 + q + 1) % M
+    return s or 1
+
+def gauss(s):                              # θόρυβος με μέση τιμή 0 και τυπική απόκλιση 1
+    g = -6.0
+    for _ in range(12):
+        s = s*16807 % M
+        g += s/M
+    return g
+
+def rnd(x, d):                             # στρογγύλευση όπως στο εργαστήριο
+    return int(x*10**d + 0.5)/10**d
+
+T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 8: 2.365, 10: 2.262}
+def stats(a):                              # μέση τιμή, τυπική απόκλιση, 95%
+    n = len(a); m = sum(a)/n
+    s = sqrt(sum((x - m)**2 for x in a)/(n - 1))
+    return m, s, T95[n]*s/sqrt(n)
+
+LAM = 0.15406                              # nm, Cu Ka
+def tth(a, S):                             # νόμος Bragg, κυβικό πλέγμα
+    return 2*degrees(asin(LAM*sqrt(S)/(2*a)))
+
+# άγνωστο μέταλλο: ακμή, κρυσταλλίτης, σφάλμα μηδενός, S των κορυφών
+N, a0, D, z, Ss = 48, 0.2885, 26, 0.058, [2, 4, 6, 8, 10, 12]
+def xrd(i, r):                             # κορυφή i, επανάληψη r
+    if i >= 100: t = tth(0.5431, (3, 8, 11)[i - 100])
+    else: t = tth(a0, Ss[i])
+    return rnd(t + z + 0.02*gauss(key(N, 11, i, r)), 2)
+
+print("1. Πέντε μετρήσεις της πρώτης κορυφής, δείγμα", N)
+R = [xrd(0, r) for r in range(1, 6)]
+print("  ", R); print("   x = %.3f, s = %.3f, 95%%: +-%.3f" % stats(R))
+Z = [xrd(100 + i, 1) - rnd(tth(0.5431, S), 2) for i, S in enumerate((3, 8, 11))]
+z0 = sum(Z)/3; print("   μηδέν από το πρότυπο Si: %+.3f μοίρες" % z0)
+print("   S   2θ       a χωρίς    a με διόρθωση")
+for i, S in enumerate(Ss):
+    t = xrd(i, 1); f = lambda x: LAM*sqrt(S)/(2*sin(radians(x/2)))
+    print("  %2d  %7.2f  %.5f   %.5f nm" % (S, t, f(t), f(t - z0)))
+
+# Jominy: πίνακας HRC του Κεφαλαίου 13 για χάλυβες με 0,40 % C
+X = (15, 20, 25, 30, 40)
+HJ = {"5140": (39, 35, 32, 30, 27), "8640": (45, 39.5, 36.5, 34.5, 33),
+      "4140": (50.5, 47, 43.5, 41, 38.5), "4340": (54.5, 53, 52.5, 52.5, 52)}
+H = [rnd(2*(h + 0.8*gauss(key(N, 41, 2*x, 1))), 0)/2 for x, h in zip(X, HJ["4140"])]
+print("2. Jominy, δείγμα", N, ":", H, "HRC")
+for k in sorted(HJ):
+    e = sqrt(sum((h - q)**2 for h, q in zip(H, HJ[k]))/len(X))
+    print("   %s: μέση απόκλιση %5.2f HRC" % (k, e))
+</script>
+<script type="text/plain" id="pyout">1. Πέντε μετρήσεις της πρώτης κορυφής, δείγμα 48
+   [44.42, 44.43, 44.45, 44.41, 44.41]
+   x = 44.424, s = 0.017, 95%: +-0.021
+   μηδέν από το πρότυπο Si: +0.040 μοίρες
+   S   2θ       a χωρίς    a με διόρθωση
+   2    44.42  0.28819   0.28844 nm
+   4    64.62  0.28823   0.28839 nm
+   6    81.78  0.28824   0.28836 nm
+   8    98.13  0.28840   0.28849 nm
+  10   115.23  0.28845   0.28852 nm
+  12   135.35  0.28846   0.28850 nm
+2. Jominy, δείγμα 48 : [51.5, 46.0, 44.0, 43.5, 39.0] HRC
+   4140: μέση απόκλιση  1.32 HRC
+   4340: μέση απόκλιση  8.72 HRC
+   5140: μέση απόκλιση 12.23 HRC
+   8640: μέση απόκλιση  7.18 HRC
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// δεδομένα κορυφών, ίδια με το εργαστήριο του Κεφ. 5
+const XD={"Al":{"t":"FCC","a":0.405,"p":{"Cu":[[38.469,100.0,"111",3],[44.716,48.5,"200",4],[65.09,31.1,"220",8],[78.22,36.2,"311",11],[82.427,10.5,"222",12],[99.068,5.5,"400",16],[112.003,20.5,"331",19],[116.552,20.7,"420",20],[137.426,26.5,"422",24],[162.45,80.7,"333/511",27]],"Co":[[44.983,85.2,"111",3],[52.428,40.9,"200",4],[77.32,26.9,"220",8],[94.197,35.8,"311",11],[99.831,11.2,"222",12],[124.124,8.8,"400",16],[148.614,58.0,"331",19],[162.034,100.0,"420",20]],"Cr":[[58.667,68.8,"111",3],[68.899,32.9,"200",4],[106.258,32.5,"220",8],[139.461,100.0,"311",11],[156.92,58.5,"222",12]],"Mo":[[17.482,100.0,"111",3],[20.213,50.2,"200",4],[28.738,35.7,"220",8],[33.836,41.6,"311",11],[35.389,11.9,"222",12],[41.092,5.1,"400",16],[44.971,14.1,"331",19],[46.206,12.6,"420",20],[50.915,8.3,"422",24],[54.248,8.3,"333/511",27],[59.516,2.0,"440",32],[62.541,6.4,"531",35],[63.531,3.7,"442/600",36],[67.411,2.3,"620",40],[70.249,1.9,"533",43],[71.184,1.8,"622",44],[74.874,0.5,"444",48],[77.599,2.5,"551/711",51],[78.5,1.2,"640",52],[82.081,2.0,"642",56],[84.745,2.6,"553/731",59]]}},"Cu":{"t":"FCC","a":0.3615,"p":{"Cu":[[43.317,100.0,"111",3],[50.449,46.2,"200",4],[74.126,25.0,"220",8],[89.937,28.6,"311",11],[95.147,8.5,"222",12],[116.934,5.4,"400",16],[136.501,26.4,"331",19],[144.706,31.5,"420",20]],"Co":[[50.755,100.0,"111",3],[59.324,46.0,"200",4],[88.833,28.2,"220",8],[110.304,43.7,"311",11],[117.999,14.8,"222",12],[163.591,35.4,"400",16]],"Cr":[[66.575,100.0,"111",3],[78.654,47.8,"200",4],[127.34,70.9,"220",8]],"Mo":[[19.606,100.0,"111",3],[22.676,48.9,"200",4],[32.285,30.6,"220",8],[38.055,33.4,"311",11],[39.817,9.3,"222",12],[46.307,3.9,"400",16],[50.742,10.7,"331",19],[52.157,9.5,"420",20],[57.575,6.4,"422",24],[61.431,6.6,"333/511",27],[67.568,1.7,"440",32],[71.118,5.7,"531",35],[72.285,3.4,"442/600",36],[76.88,2.2,"620",40],[80.27,1.9,"533",43],[81.391,1.9,"622",44],[85.849,0.5,"444",48],[89.174,3.0,"551/711",51],[90.282,1.5,"640",52],[94.716,2.7,"642",56],[98.059,3.9,"553/731",59]]}},"Ni":{"t":"FCC","a":0.3524,"p":{"Cu":[[44.494,100.0,"111",3],[51.847,45.4,"200",4],[76.378,23.6,"220",8],[92.933,27.0,"311",11],[98.437,8.0,"222",12],[121.936,5.4,"400",16],[144.651,29.8,"331",19],[155.673,41.8,"420",20]],"Co":[[52.163,100.0,"111",3],[61.016,45.6,"200",4],[91.77,28.6,"220",8],[114.674,47.3,"311",11],[123.115,16.6,"222",12]],"Cr":[[68.529,100.0,"111",3],[81.1,48.2,"200",4],[133.677,85.5,"220",8]],"Mo":[[20.117,100.0,"111",3],[23.27,48.7,"200",4],[33.143,30.2,"220",8],[39.077,32.9,"311",11],[40.89,9.2,"222",12],[47.575,3.8,"400",16],[52.149,10.5,"331",19],[53.61,9.4,"420",20],[59.208,6.3,"422",24],[63.197,6.5,"333/511",27],[69.559,1.7,"440",32],[73.248,5.8,"531",35],[74.461,3.4,"442/600",36],[79.248,2.3,"620",40],[82.788,2.0,"533",43],[83.961,2.0,"622",44],[88.633,0.6,"444",48],[92.129,3.2,"551/711",51],[93.295,1.6,"640",52],[97.98,3.0,"642",56],[101.528,4.4,"553/731",59]]}},"Ag":{"t":"FCC","a":0.4086,"p":{"Cu":[[38.117,100.0,"111",3],[44.301,48.3,"200",4],[64.447,30.0,"220",8],[77.402,34.9,"311",11],[81.545,10.2,"222",12],[97.891,5.6,"400",16],[110.52,21.4,"331",19],[114.937,22.0,"420",20],[134.906,29.3,"422",24],[156.807,76.2,"333/511",27]],"Co":[[44.565,100.0,"111",3],[51.932,47.7,"200",4],[76.515,30.3,"220",8],[93.116,40.1,"311",11],[98.639,12.5,"222",12],[122.249,10.1,"400",16],[145.201,64.5,"331",19],[156.493,96.0,"420",20]],"Cr":[[58.1,78.1,"111",3],[68.208,37.2,"200",4],[104.923,34.4,"220",8],[136.81,100.0,"311",11],[152.409,52.3,"222",12]],"Mo":[[17.327,100.0,"111",3],[20.033,49.9,"200",4],[28.48,34.0,"220",8],[33.529,39.6,"311",11],[35.067,11.4,"222",12],[40.714,5.1,"400",16],[44.554,14.9,"331",19],[45.776,13.6,"420",20],[50.435,9.7,"422",24],[53.731,10.4,"333/511",27],[58.939,2.8,"440",32],[61.929,9.6,"531",35],[62.907,5.7,"442/600",36],[66.738,3.7,"620",40],[69.54,3.3,"533",43],[70.463,3.1,"622",44],[74.103,0.9,"444",48],[76.789,4.8,"551/711",51],[77.678,2.3,"640",52],[81.205,4.1,"642",56],[83.828,5.6,"553/731",59]]}},"Au":{"t":"FCC","a":0.4078,"p":{"Cu":[[38.194,100.0,"111",3],[44.393,49.2,"200",4],[64.588,32.3,"220",8],[77.582,38.6,"311",11],[81.739,11.3,"222",12],[98.15,6.2,"400",16],[110.845,24.2,"331",19],[115.29,24.8,"420",20],[135.45,33.1,"422",24],[157.93,88.4,"333/511",27]],"Co":[[44.658,87.2,"111",3],[52.041,42.5,"200",4],[76.692,28.6,"220",8],[93.353,38.9,"311",11],[98.901,12.2,"222",12],[122.658,10.0,"400",16],[145.926,65.4,"331",19],[157.599,100.0,"420",20]],"Cr":[[58.225,68.5,"111",3],[68.36,33.3,"200",4],[105.216,33.0,"220",8],[137.381,100.0,"311",11],[153.34,53.8,"222",12]],"Mo":[[17.361,100.0,"111",3],[20.073,51.2,"200",4],[28.537,37.9,"220",8],[33.597,46.1,"311",11],[35.138,13.4,"222",12],[40.798,6.2,"400",16],[44.646,18.3,"331",19],[45.871,16.8,"420",20],[50.541,12.0,"422",24],[53.845,12.9,"333/511",27],[59.067,3.5,"440",32],[62.064,11.8,"531",35],[63.045,7.0,"442/600",36],[66.887,4.6,"620",40],[69.696,4.0,"533",43],[70.621,3.8,"622",44],[74.272,1.1,"444",48],[76.967,5.7,"551/711",51],[77.859,2.8,"640",52],[81.398,4.8,"642",56],[84.03,6.6,"553/731",59]]}},"Pb":{"t":"FCC","a":0.495,"p":{"Cu":[[31.273,100.0,"111",3],[36.267,50.9,"200",4],[52.227,36.4,"220",8],[62.145,43.4,"311",11],[65.241,12.5,"222",12],[76.993,5.9,"400",16],[85.424,18.7,"331",19],[88.204,17.6,"420",20],[99.345,15.0,"422",24],[107.92,19.5,"333/511",27],[123.357,8.2,"440",32],[134.039,39.2,"531",35],[138.037,26.7,"442/600",36],[159.605,43.9,"620",40]],"Co":[[36.479,100.0,"111",3],[42.374,50.4,"200",4],[61.476,35.3,"220",8],[73.645,42.9,"311",11],[77.509,12.6,"222",12],[92.577,6.7,"400",16],[103.939,24.5,"331",19],[107.83,24.5,"420",20],[124.572,28.3,"422",24],[139.762,50.8,"333/511",27]],"Cr":[[47.259,100.0,"111",3],[55.14,49.5,"200",4],[81.769,36.5,"220",8],[100.262,56.2,"311",11],[106.574,18.6,"222",12],[135.535,20.3,"400",16]],"Mo":[[14.285,100.0,"111",3],[16.51,52.3,"200",4],[23.43,41.3,"220",8],[27.548,52.0,"311",11],[28.799,15.2,"222",12],[33.375,7.3,"400",16],[36.47,22.0,"331",19],[37.452,20.2,"420",20],[41.181,14.8,"422",24],[43.804,16.1,"333/511",27],[47.919,4.5,"440",32],[50.264,15.1,"531",35],[51.027,9.0,"442/600",36],[54.005,5.9,"620",40],[56.165,5.1,"533",43],[56.873,4.9,"622",44],[59.651,1.4,"444",48],[61.683,7.4,"551/711",51],[62.352,3.6,"640",52],[64.988,6.2,"642",56],[66.928,8.4,"553/731",59]]}},"Pt":{"t":"FCC","a":0.3924,"p":{"Cu":[[39.755,100.0,"111",3],[46.234,48.9,"200",4],[67.454,31.8,"220",8],[81.245,38.5,"311",11],[85.69,11.4,"222",12],[103.482,6.7,"400",16],[117.668,28.1,"331",19],[122.781,29.7,"420",20],[148.18,51.0,"422",24]],"Co":[[46.511,44.9,"111",3],[54.247,21.7,"200",4],[80.295,14.8,"220",8],[98.234,21.3,"311",11],[104.308,6.9,"222",12],[131.517,6.7,"400",16],[167.067,100.0,"331",19]],"Cr":[[60.745,41.1,"111",3],[71.443,20.0,"200",4],[111.315,22.7,"220",8],[151.021,100.0,"311",11]],"Mo":[[18.048,100.0,"111",3],[20.87,51.0,"200",4],[29.682,37.4,"220",8],[34.957,45.2,"311",11],[36.565,13.1,"222",12],[42.475,6.0,"400",16],[46.499,17.8,"331",19],[47.781,16.2,"420",20],[52.673,11.6,"422",24],[56.14,12.4,"333/511",27],[61.631,3.3,"440",32],[64.789,11.2,"531",35],[65.824,6.6,"442/600",36],[69.883,4.3,"620",40],[72.858,3.8,"533",43],[73.839,3.6,"622",44],[77.718,1.0,"444",48],[80.589,5.5,"551/711",51],[81.54,2.6,"640",52],[85.324,4.6,"642",56],[88.149,6.4,"553/731",59]]}},"Fe":{"t":"BCC","a":0.2866,"p":{"Cu":[[44.68,100.0,"110",2],[65.033,14.5,"200",4],[82.349,27.4,"211",6],[98.964,9.4,"220",8],[116.408,17.6,"310",10],[137.199,7.7,"222",12]],"Co":[[52.385,100.0,"110",2],[77.249,13.6,"200",4],[99.726,29.2,"211",6],[123.957,13.7,"220",8],[161.482,69.7,"310",10]],"Cr":[[68.838,47.7,"110",2],[106.14,10.3,"200",4],[156.489,100.0,"211",6]],"Mo":[[20.198,100.0,"110",2],[28.716,16.5,"200",4],[35.361,31.4,"211",6],[41.059,8.9,"220",8],[46.169,11.3,"310",10],[50.873,2.6,"222",12],[55.281,11.2,"321",14],[59.465,1.1,"400",16],[63.476,5.0,"330/411",18],[67.351,2.7,"420",20],[71.12,2.3,"332",22],[74.806,1.9,"422",24],[78.428,5.1,"431/510",26],[85.548,2.8,"521",30],[89.076,0.6,"440",32],[92.6,2.4,"433/530",34],[96.134,1.4,"442/600",36],[99.692,3.3,"532/611",38],[103.288,1.1,"620",40],[106.938,2.1,"541",42],[110.66,1.1,"622",44],[114.477,2.2,"631",46],[118.412,0.4,"444",48],[122.5,4.1,"543/550/710",50],[126.784,1.2,"640",52],[131.322,5.3,"552/633/721",54],[136.202,2.9,"642",56],[141.561,1.6,"730",58]]}},"Cr":{"t":"BCC","a":0.2885,"p":{"Cu":[[44.37,100.0,"110",2],[64.553,14.3,"200",4],[81.69,27.1,"211",6],[98.085,9.3,"220",8],[115.201,17.6,"310",10],[135.313,7.6,"222",12]],"Co":[[52.014,100.0,"110",2],[76.647,14.3,"200",4],[98.835,32.8,"211",6],[122.555,16.5,"220",8],[157.316,76.7,"310",10]],"Cr":[[68.322,62.5,"110",2],[105.142,12.4,"200",4],[153.103,100.0,"211",6]],"Mo":[[20.063,100.0,"110",2],[28.522,16.0,"200",4],[35.12,30.2,"211",6],[40.777,8.6,"220",8],[45.847,11.0,"310",10],[50.514,2.6,"222",12],[54.886,11.3,"321",14],[59.035,1.1,"400",16],[63.01,5.3,"330/411",18],[66.849,2.9,"420",20],[70.582,2.4,"332",22],[74.23,2.1,"422",24],[77.813,5.5,"431/510",26],[84.852,3.0,"521",30],[88.336,0.7,"440",32],[91.813,2.6,"433/530",34],[95.298,1.5,"442/600",36],[98.802,3.5,"532/611",38],[102.339,1.1,"620",40],[105.925,2.2,"541",42],[109.577,1.1,"622",44],[113.313,2.2,"631",46],[117.158,0.4,"444",48],[121.14,4.1,"543/550/710",50],[125.297,1.2,"640",52],[129.68,5.2,"552/633/721",54],[134.361,2.8,"642",56],[139.452,1.5,"730",58]]}},"W":{"t":"BCC","a":0.3165,"p":{"Cu":[[40.265,100.0,"110",2],[58.256,17.1,"200",4],[73.191,34.7,"211",6],[87.005,11.3,"220",8],[100.643,18.5,"310",10],[114.937,6.1,"222",12],[131.19,44.7,"321",14],[153.572,10.0,"400",16]],"Co":[[47.117,100.0,"110",2],[68.839,17.0,"200",4],[87.622,38.0,"211",6],[106.141,15.8,"220",8],[126.692,37.2,"310",10],[156.493,27.4,"222",12]],"Cr":[[61.573,100.0,"110",2],[92.747,20.3,"200",4],[124.883,89.1,"211",6]],"Mo":[[18.272,100.0,"110",2],[25.953,19.3,"200",4],[31.926,41.8,"211",6],[37.031,13.1,"220",8],[41.592,17.8,"310",10],[45.776,4.3,"222",12],[49.681,19.4,"321",14],[53.372,1.9,"400",16],[56.894,9.0,"330/411",18],[60.279,4.9,"420",20],[63.554,4.0,"332",22],[66.738,3.4,"422",24],[69.848,8.6,"431/510",26],[75.897,4.3,"521",30],[78.858,1.0,"440",32],[81.789,3.4,"433/530",34],[84.699,1.9,"442/600",36],[87.595,4.3,"532/611",38],[90.484,1.3,"620",40],[93.375,2.5,"541",42],[96.275,1.2,"622",44],[99.191,2.2,"631",46],[102.131,0.4,"444",48],[105.104,3.7,"543/550/710",50],[108.119,1.0,"640",52],[111.187,4.2,"552/633/721",54],[114.32,2.1,"642",56],[117.533,1.1,"730",58]]}},"Mo":{"t":"BCC","a":0.3147,"p":{"Cu":[[40.505,100.0,"110",2],[58.621,16.3,"200",4],[73.678,32.8,"211",6],[87.628,10.8,"220",8],[101.436,18.2,"310",10],[115.972,6.2,"222",12],[132.655,47.6,"321",14],[156.526,12.0,"400",16]],"Co":[[47.403,100.0,"110",2],[69.288,16.2,"200",4],[88.252,36.0,"211",6],[107.018,15.2,"220",8],[128.013,37.2,"310",10],[159.885,32.0,"222",12]],"Cr":[[61.964,100.0,"110",2],[93.437,19.5,"200",4],[126.152,86.7,"211",6]],"Mo":[[18.378,100.0,"110",2],[26.104,17.8,"200",4],[32.113,36.7,"211",6],[37.251,11.2,"220",8],[41.841,15.2,"310",10],[46.053,3.7,"222",12],[49.985,16.5,"321",14],[53.702,1.6,"400",16],[57.249,7.6,"330/411",18],[60.66,4.1,"420",20],[63.961,3.4,"332",22],[67.171,2.8,"422",24],[70.307,7.2,"431/510",26],[76.409,3.6,"521",30],[79.398,0.8,"440",32],[82.358,2.8,"433/530",34],[85.298,1.5,"442/600",36],[88.225,3.3,"532/611",38],[91.147,1.0,"620",40],[94.073,1.9,"541",42],[97.009,0.9,"622",44],[99.964,1.6,"631",46],[102.946,0.3,"444",48],[105.964,2.6,"543/550/710",50],[109.028,0.7,"640",52],[112.15,2.9,"552/633/721",54],[115.343,1.4,"642",56],[118.622,0.7,"730",58]]}},"V":{"t":"BCC","a":0.3024,"p":{"Cu":[[42.23,100.0,"110",2],[61.255,14.9,"200",4],[77.211,28.1,"211",6],[92.189,9.1,"220",8],[107.322,15.6,"310",10],[123.868,5.7,"222",12],[144.769,52.3,"321",14]],"Co":[[49.458,100.0,"110",2],[72.541,14.8,"200",4],[92.864,31.9,"211",6],[113.576,13.9,"220",8],[138.587,39.0,"310",10]],"Cr":[[64.784,100.0,"110",2],[98.507,16.2,"200",4],[136.212,71.7,"211",6]],"Mo":[[19.132,100.0,"110",2],[27.186,16.6,"200",4],[33.457,32.0,"211",6],[38.825,9.3,"220",8],[43.629,12.0,"310",10],[48.041,2.8,"222",12],[52.167,12.4,"321",14],[56.074,1.2,"400",16],[59.809,5.8,"330/411",18],[63.407,3.2,"420",20],[66.895,2.7,"332",22],[70.294,2.3,"422",24],[73.623,6.0,"431/510",26],[80.126,3.2,"521",30],[83.324,0.7,"440",32],[86.502,2.7,"433/530",34],[89.669,1.5,"442/600",36],[92.835,3.5,"532/611",38],[96.009,1.1,"620",40],[99.202,2.1,"541",42],[102.425,1.0,"622",44],[105.687,2.0,"631",46],[109.003,0.3,"444",48],[112.387,3.5,"543/550/710",50],[115.855,1.0,"640",52],[119.428,4.2,"552/633/721",54],[123.131,2.1,"642",56],[126.999,1.1,"730",58]]}},"Ta":{"t":"BCC","a":0.3303,"p":{"Cu":[[38.515,100.0,"110",2],[55.605,17.3,"200",4],[69.675,35.1,"211",6],[82.542,11.1,"220",8],[95.035,17.1,"310",10],[107.777,5.2,"222",12],[121.524,33.8,"321",14],[137.767,5.5,"400",16],[163.329,82.2,"330/411",18]],"Co":[[45.038,100.0,"110",2],[65.589,17.1,"200",4],[83.113,37.1,"211",6],[99.988,14.1,"220",8],[117.827,29.0,"310",10],[139.479,13.8,"222",12]],"Cr":[[58.741,100.0,"110",2],[87.833,19.2,"200",4],[116.314,70.1,"211",6],[157.577,95.3,"220",8]],"Mo":[[17.503,100.0,"110",2],[24.851,19.6,"200",4],[30.559,42.7,"211",6],[35.431,13.4,"220",8],[39.779,18.4,"310",10],[43.762,4.5,"222",12],[47.474,20.2,"321",14],[50.978,2.0,"400",16],[54.315,9.4,"330/411",18],[57.519,5.1,"420",20],[60.611,4.2,"332",22],[63.613,3.5,"422",24],[66.538,9.0,"431/510",26],[72.209,4.5,"521",30],[74.975,1.0,"440",32],[77.705,3.5,"433/530",34],[80.407,2.0,"442/600",36],[83.088,4.3,"532/611",38],[85.753,1.3,"620",40],[88.409,2.5,"541",42],[91.062,1.1,"622",44],[93.718,2.2,"631",46],[96.381,0.3,"444",48],[99.058,3.5,"543/550/710",50],[101.755,1.0,"640",52],[104.479,3.8,"552/633/721",54],[107.237,1.9,"642",56],[110.037,0.9,"730",58]]}}};
+//<MODEL> καθαρό μοντέλο, χωρίς οθόνη. Ίδια γεννήτρια με το code/ch25.py
+const MOD=2147483647;
+// κλειδί από ακεραίους (δείγμα, πείραμα, θέση, επανάληψη) και ροή τυχαίων αριθμών στο (0,1)
+const key=(...p)=>{let s=1;for(const q of[...p,0,0,0,0])s=((s^(s>>11))*16807+q+1)%MOD;return s||1};
+const stream=s=>()=>(s=s*16807%MOD)/MOD;
+const gauss=r=>{let s=-6;for(let i=0;i<12;i++)s+=r();return s};
+const rnd=(x,d)=>Math.round(x*10**d)/10**d;
+const T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086,2.080,2.074,2.069,2.064,2.060,2.056,2.052,2.048,2.045,2.042];
+const stats=a=>{const n=a.length,m=a.reduce((x,y)=>x+y,0)/n,s=n>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(n-1)):NaN;return{n,m,s,ci:n>1?(T95[n-1]||1.96)*s/Math.sqrt(n):NaN}};
+// ---- 1. περίθλαση: δεδομένα και πλάτος κορυφής όπως στο εργαστήριο του Κεφ. 5
+const LAM=.15406,D2R=Math.PI/180,SI=[['111',3],['220',8],['311',11]];
+const tth=(a,S)=>2*Math.asin(LAM*Math.sqrt(S)/2/a)/D2R;
+const fwhm=(D,t)=>Math.hypot(.9*LAM/D/Math.cos(t/2*D2R)/D2R,.12);
+function xSample(n){const r=stream(key(n,1)),K=Object.keys(XD),m=K[Math.floor(r()*K.length)],D=rnd(12+40*r(),0),z=rnd((r()<.5?-1:1)*(.04+.10*r()),3);return{m,a:XD[m].a,t:XD[m].t,D,z,p:XD[m].p.Cu.filter(q=>q[0]<150)}}
+// i: 0,1,2.. κορυφή του δείγματος, 100,101,102 κορυφές του προτύπου πυριτίου
+function xMeas(n,i,rep){const s=xSample(n),r=stream(key(n,11,i,rep)),si=i>=100,t0=si?tth(.5431,SI[i-100][1]):tth(s.a,s.p[i][3]),B=fwhm(si?1e4:s.D,t0);return{t:rnd(t0+s.z+.02*gauss(r),2),B:rnd(B*(1+.03*gauss(r)),3)}}
+// ---- 2. μεταλλογραφία: ψηφιδωτό Voronoi, μέθοδος τομών και τύπος G όπως στο εργαστήριο του Κεφ. 4
+const FW=400,FH=250,LX0=25,LX1=375,GL=L=>-6.643856*Math.log10(L/1000)-3.288,mD=n=>rnd(20+28*stream(key(n,2))(),1);
+function voronoi(n,fld,d){const R=stream(key(n,21,fld)),pad=1.6*d,S=[],N=Math.round((FW+2*pad)*(FH+2*pad)/d/d);let t=0;
+ while(S.length<N&&t++<N*60){const p=[R()*(FW+2*pad)-pad,R()*(FH+2*pad)-pad];if(S.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>(.62*d)**2))S.push(p)}
+ return S.map(s=>{let P=[[s[0]-4*d,s[1]-4*d],[s[0]+4*d,s[1]-4*d],[s[0]+4*d,s[1]+4*d],[s[0]-4*d,s[1]+4*d]];const o=S.map(q=>[(q[0]-s[0])**2+(q[1]-s[1])**2,q]).filter(q=>q[0]>0&&q[0]<36*d*d).sort((a,b)=>a[0]-b[0]);
+  for(const[r2,q]of o){let m=0;for(const p of P)m=Math.max(m,(p[0]-s[0])**2+(p[1]-s[1])**2);if(r2>4*m)break;const nx=q[0]-s[0],ny=q[1]-s[1],c=(q[0]**2+q[1]**2-s[0]**2-s[1]**2)/2,O=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],u=nx*a[0]+ny*a[1]-c,v=nx*b[0]+ny*b[1]-c;if(u<=0)O.push(a);if(u*v<0){const t=u/(u-v);O.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}});P=O}return P})}
+const cut=(C,y)=>{const X=[];for(const P of C){let lo=1e9;P.forEach((p,i)=>{const q=P[(i+1)%P.length];if((p[1]-y)*(q[1]-y)<0)lo=Math.min(lo,p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]))});if(lo>LX0&&lo<LX1)X.push(lo)}return X.sort((a,b)=>a-b)};
+const lineY=k=>[...Array(k)].map((_,i)=>FH*(i+1)/(k+1));
+const mMeas=(n,fld,k)=>{const C=voronoi(n,fld,mD(n));return{C,X:lineY(k).map(y=>cut(C,y))}};
+// «αληθινό» μέσο μήκος τομής από το μήκος ορίων ανά εμβαδόν σε 24 άλλα πεδία: L = π/(2 L_A)
+function mTrue(n){let s=0,A=0;for(let k=0;k<24;k++)for(const P of voronoi(n,1000+k,mD(n))){const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;if(cx<0||cx>FW||cy<0||cy>FH)continue;P.forEach((p,i)=>{const q=P[(i+1)%P.length];s+=Math.hypot(p[0]-q[0],p[1]-q[1])/2;A+=(p[0]*q[1]-q[0]*p[1])/2})}return Math.PI/2/(s/Math.abs(A))}
+// ==== ΜΟΝΤΕΛΟ ΦΑΣΕΩΝ (αντικαθίσταται εδώ και στο code/ch25.py) ====
+// Γραμμές όπως στα Κεφ. 10 και 11: Pb–Sn και Cu–Ag με ευθύγραμμα τμήματα ανάμεσα στους κόμβους του Κεφ. 10, A3 = 912 − 373C + 171C² του Κεφ. 11.
+const A3=C=>912-373*C+171*C*C,cgA=T=>(373-Math.sqrt(373**2-684*(912-T)))/342;
+// La, Sa: γραμμή υγρού (ή A3) και στερεού προς την πλευρά του α, [% κ.β., °C]. Ca, Ce, Cb: όριο α, ευτηκτικό (ή ευτηκτοειδές), όριο δεύτερης φάσης, % κ.β.
+const SYS=[{n:'Pb–Sn',a:'Pb',b:'Sn',Te:183,Tm:327,Tm2:232,Ca:18.3,Ce:61.9,Cb:97.8,ra:11.34,rb:7.29,lo:25,hi:55,d:1,pri:'α',mix:'ευτηκτικό',hot:'L',
+  La:[[0,327],[4,317],[8,306],[12.5,295],[27,263],[42,232],[54,205],[61.9,183]],Sa:[[0,327],[2.3,320],[7.6,295],[13.7,249],[18.3,183]],Lb:[[61.9,183],[100,232]],Sb:[[97.8,183],[97.8,200],[98.5,220],[100,232]]},
+ {n:'Cu–Ag',a:'Cu',b:'Ag',Te:779,Tm:1085,Tm2:962,Ca:8,Ce:71.9,Cb:91.2,ra:8.96,rb:10.49,lo:15,hi:60,d:1,pri:'α',mix:'ευτηκτικό',hot:'L',
+  La:[[0,1085],[71.9,779]],Sa:[[0,1085],[1.6,1068],[4.9,1012],[7.7,915],[8.3,840],[8,779]],Lb:[[71.9,779],[76.6,799],[85,847],[94,906],[100,962]],Sb:[[91.2,779],[100,962]]},
+ {n:'Fe–C',a:'Fe',b:'C',Te:727,Tm:912,Tm2:0,Ca:.022,Ce:.76,Cb:6.7,ra:0,rb:0,lo:.15,hi:.65,d:2,pri:'φερρίτης',mix:'περλίτης',hot:'γ',La:[...Array(39)].map((_,i)=>[.02*i,A3(.02*i)]),Sa:[[0,912],[.022,727]]}];
+const xAt=(P,T)=>{for(let i=0;i<P.length-1;i++){const[a,b]=P[i],[c,d]=P[i+1];if(b!==d&&T<=b&&T>=d)return a+(c-a)*(T-b)/(d-b)}return P.at(-1)[0]};
+const lineA=(s,T)=>xAt(s.Sa,T),lineL=(s,T)=>s.d===2?cgA(T):xAt(s.La,T);          // όρια α και L (ή γ)
+const rhoC=(s,c)=>s.ra?100/(c/s.rb+(100-c)/s.ra):1;                                          // Fe–C: V = W
+function phases(s,c,T){const C1=T<s.Te?s.Ca:lineA(s,T),C2=T<s.Te?s.Ce:lineL(s,T);if(c<=C1)return{one:'α',W:1,V:1,C1,C2};if(c>=C2)return{one:T<s.Te?s.mix:s.hot,W:0,V:0,C1,C2};
+ const W=(C2-c)/(C2-C1),v1=W/rhoC(s,C1),v2=(1-W)/rhoC(s,C2);return{W,V:v1/(v1+v2),C1,C2}}
+const invC=(s,V,T)=>{const C1=T<s.Te?s.Ca:lineA(s,T),C2=T<s.Te?s.Ce:lineL(s,T),a=V*rhoC(s,C1),b=(1-V)*rhoC(s,C2),W=a/(a+b);return C2-W*(C2-C1)};
+// ==== ΤΕΛΟΣ ΜΟΝΤΕΛΟΥ ΦΑΣΕΩΝ ====
+function pSample(n){const r=stream(key(n,3)),k=Math.floor(r()*3),s=SYS[k];return{k,c:rnd(s.lo+(s.hi-s.lo)*r(),s.d)}}
+const probit=p=>{let a=-6,b=6;for(let i=0;i<60;i++){const m=(a+b)/2;let s=0;const h=m/200;for(let j=0;j<200;j++){const x=(j+.5)*h;s+=Math.exp(-x*x/2)*h}.5+s/2.5066282746<p?a=m:b=m}return(a+b)/2};
+const PW=480,PH=320;
+// Συνάρτηση «ανήκει στην πρωτογενή φάση;» με κλάσμα επιφάνειας V κατά μέσο όρο. Χάλυβες: κόκκοι, αλλιώς λείο τυχαίο πεδίο.
+function pField(n,fld,V,grain){const r=stream(key(n,31,fld));if(grain){const S=[];let t=0;while(S.length<260&&t++<9000){const p=[r()*(PW+60)-30,r()*(PH+60)-30];if(S.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>324))S.push(p)}const K=S.map(()=>r()<V),near=(x,y)=>{let a=1e9,b=1e9,k=0;for(let i=0;i<S.length;i++){const d=(S[i][0]-x)**2+(S[i][1]-y)**2;if(d<a){b=a;a=d;k=i}else if(d<b)b=d}return[k,Math.sqrt(b)-Math.sqrt(a)]};return{at:(x,y)=>K[near(x,y)[0]],near,K}}
+ const z=V>=1?9:V<=0?-9:probit(V),W=[...Array(48)].map(()=>{const k=2*Math.PI/74*(.7+.6*r()),a=6.2831853*r();return[k*Math.cos(a),k*Math.sin(a),6.2831853*r()]}),g=Math.sqrt(2/48),val=(x,y)=>{let s=0;for(const w of W)s+=Math.cos(w[0]*x+w[1]*y+w[2]);return s*g};return{at:(x,y)=>val(x,y)<z,val,z}}
+const pGrid=()=>{const o=[];for(let j=0;j<8;j++)for(let i=0;i<12;i++)o.push([(i+.5)*PW/12,(j+.5)*PH/8]);return o};   // 96 σημεία
+const pMeas=(n,fld,V,grain)=>{const F=pField(n,fld,V,grain);return pGrid().filter(p=>F.at(...p)).length};
+// ==== ΜΟΝΤΕΛΟ JOMINY (αντικαθίσταται εδώ και στο code/ch25.py) ====
+// Πέντε χάλυβες με 0,40 % C: πίνακας Jominy του Κεφ. 13 (αναγνώσεις από Callister, 10η έκδ., σ. 388), γραμμική παρεμβολή.
+const XJ=[1.5,3,5,7,9,11,13,15,20,25,30,40,50],HJ={1040:[54,48.5,39.5,33,28.5,25.5,23.5,22,19,16,14,11,10],5140:[56.5,56,54,50.5,47,44,41,39,35,32,30,27,25],8640:[57,56.5,55.5,54,52.5,50,47.5,45,39.5,36.5,34.5,33,32.5],4140:[57,56.5,56,55.5,54.5,53.5,52,50.5,47,43.5,41,38.5,38],4340:[57,57,57,57,56.5,56,55.5,54.5,53,52.5,52.5,52,50]};   // 1040 πέρα από 15 mm: «κάτω από 20», οι τιμές δεν εμφανίζονται ποτέ
+// Μόνο για 1030 και 1060 της πρόκλησης, εκτίμηση με τον τύπο του Just: HRC = 102√C + 1,102x − 15,47√x + 21Mn + 22Cr + 7Ni + 33Mo − 16, x σε mm, 0,25 ≤ C ≤ 0,60. Ανώτατο όριο 29 + 51 C^0,7
+const STEEL={1030:[.30,.75,0,0,0],1040:[.40,.75,0,0,0,1040],1060:[.60,.75,0,0,0],5140:[.40,.80,.85,0,0,5140],8640:[.40,.88,.50,.55,.20,8640],4140:[.40,.88,1,0,.20,4140],4340:[.40,.70,.80,1.85,.25,4340]};   // C, Mn, Cr, Ni, Mo
+const hMax=C=>29+51*C**.7,alloyS=c=>21*c[1]+22*c[2]+7*c[3]+33*c[4];
+const jTab=(k,x)=>{const Y=HJ[k];x=Math.max(1.5,Math.min(50,x));let i=0;while(i<11&&x>XJ[i+1])i++;return Y[i]+(Y[i+1]-Y[i])*(x-XJ[i])/(XJ[i+1]-XJ[i])};
+const hrc=(c,x)=>c[5]?jTab(c[5],x):Math.min(hMax(c[0]),102*Math.sqrt(c[0])+1.102*x-15.47*Math.sqrt(x)+alloyS(c)-16);
+const RATE=[[1.6,270],[3.2,170],[6.4,70],[9.5,31],[12.7,18],[19,9],[25.4,5.6],[31.8,3.9],[38,2.8],[50,2]];   // mm, °C/s στους 700 °C
+const lg=Math.log,rate=x=>{x=Math.max(1.6,Math.min(50,x));let i=0;while(i<8&&x>RATE[i+1][0])i++;const[a,p]=RATE[i],[b,q]=RATE[i+1];return Math.exp(lg(p)+(lg(q)-lg(p))*lg(x/a)/lg(b/a))};
+const xOf=v=>{v=Math.max(2,Math.min(270,v));let i=0;while(i<8&&v<RATE[i+1][1])i++;const[a,p]=RATE[i],[b,q]=RATE[i+1];return Math.exp(lg(a)+(lg(b)-lg(a))*lg(v/p)/lg(q/p))};
+// ==== ΤΕΛΟΣ ΜΟΝΤΕΛΟΥ JOMINY ====
+const jSample=n=>{const K=['1040','5140','8640','4140','4340'];return K[Math.floor(stream(key(n,4))()*K.length)]};
+const jMeas=(n,c,x,rep)=>{const h=hrc(c,x)+.8*gauss(stream(key(n,41,Math.round(2*x),rep)));return h<20?0:rnd(h*2,0)/2};   // 0 = κάτω από 20 HRC
+// ---- 5. κελί: σταθερές και εξισώσεις του Κεφ. 23
+const MET={Zn:{n:'Ψευδάργυρος',E:-.941,i:1e-4,b:.05,z:2,A:65.38,r:7.13,o:1e-7,h:1e-7},Al:{n:'Κράμα Al ανόδων',E:-1,i:1e-4,b:.05,z:3,A:26.98,r:2.7,o:1e-7,h:1e-7},Fe:{n:'Χάλυβας',E:-.618,i:1e-4,b:.06,z:2,A:55.85,r:7.87,o:1e-6,h:1e-3},Cu:{n:'Χαλκός',E:.162,i:1e-3,b:.06,z:2,A:63.55,r:8.96,o:1e-5,h:1e-3}};
+const ia=(m,V)=>m.i*10**((V-m.E)/m.b),ic=(m,V,p,L)=>{const o=m.o*10**((1.229-.0592*p-V)/.12),h=m.h*10**((-.0592*p-V)/.12);return(L>0?o*L/(o+L):0)+h},cpr=(m,i)=>.32707*i*m.A/m.z/m.r;
+function eqv(P,p,L){let a=-2,b=1.5;for(let k=0;k<80;k++){const V=(a+b)/2;P.reduce((s,[m,S])=>s+S*(ia(m,V)-ic(m,V,p,L)),0)>0?b=V:a=V}return(a+b)/2}
+function kSample(n){const r=stream(key(n,5));return{L:rnd(.10+.20*r(),3),m0:rnd(.05+.10*r(),3)}}                     // οριακό ρεύμα του νερού, μάζα που φεύγει στον καθαρισμό
+const COUP=.0109;                                                                                              // m², δοκίμιο 100 × 50 × 3 mm
+const kState=(n,m,ratio)=>{const L=kSample(n).L,V=eqv(ratio>0?[[MET[m],1],[MET.Cu,ratio]]:[[MET[m],1]],8.1,L);return{V,i:ia(MET[m],V),cpr:cpr(MET[m],ia(MET[m],V))}};
+function kMeas(n,m,ratio,t,rep){const s=kSample(n),q=kState(n,m,ratio),r=stream(key(n,51,Object.keys(MET).indexOf(m),Math.round(10*ratio),t,rep)),dm=q.cpr/10*MET[m].r*COUP*1e4*t/365.25;return{V:rnd(q.V+.003*gauss(r),3),dm:rnd(Math.max(0,dm*(1+.03*gauss(r))+s.m0+.01*gauss(r)),2)}}
+// ---- 6. πρόκληση
+const CAND=['Χαλκός','Κράμα αλουμινίου','Χάλυβας 1030','Χάλυβας 1040','Χάλυβας 1060','Χάλυβας 5140','Χάλυβας 4140','Χάλυβας 4340'];
+const qSample=(n,k)=>Math.floor(stream(key(n,6,k))()*8);
+function qTest(n,k,w,x,rep){const u=qSample(n,k),r=stream(key(n,61+w,k,Math.round(2*x),rep)),st=u>1?STEEL[CAND[u].slice(-4)]:null,met=u===0?'Cu':u===1?'Al':'Fe';
+ if(w===0)return[rnd(eqv([[MET[met],1]],8.1,.15)+.003*gauss(r),3)];
+ if(w===1){const a={Cu:.3615,Al:.405,Fe:.2866}[met],S=met==='Fe'?[2,4,6]:[3,4,8];return S.map(q=>rnd(tth(a,q)+.02*gauss(r),2))}
+ if(w===2){if(!st)return null;const V=1-phases(SYS[2],st[0],726).W;return[1,2,3].map(j=>96-pMeas(n*10+k,500+j+3*rep,1-V,1))}
+ if(!st)return null;const h=hrc(st,x)+.8*gauss(r);return[h<20?0:rnd(h*2,0)/2]}
+//</MODEL>
+// ---------- κοινά στοιχεία οθόνης
+const neg=(v,n)=>f(v,n).replace('-','−'),press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v))),seg=(k,fn)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>fn(b.dataset[k]));
+const say=(id,t,c)=>{const e=$(id);e.className='msg'+(c?' '+c:'');e.innerHTML=t},val=id=>parseFloat($(id).value.trim().replace('−','-').replace(',','.')),rng=(a,b,n=100)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+let SEED=48;const RESET=[],SECN={xrd:'Περίθλαση',met:'Μεταλλογραφία',fas:'Φάσεις',jom:'Jominy',kel:'Κελί',pro:'Πρόκληση'},SHOWN={};
+document.querySelectorAll('.seedbar').forEach(b=>{b.innerHTML='<label>Αριθμός δείγματος <input type="number" min="1" max="99999" step="1" class="seed"></label><button class="rs">Τυχαίο δείγμα</button>';b.querySelector('.seed').onchange=e=>setSeed(+e.target.value);b.querySelector('.rs').onclick=()=>setSeed(1+Math.floor(Math.random()*9999))});
+function setSeed(n){SEED=Math.max(1,Math.min(99999,Math.round(n)||1));document.querySelectorAll('.seed').forEach(e=>e.value=SEED);for(const k in SHOWN)SHOWN[k]=0;RESET.forEach(g=>g())}
+// πίνακας μετρήσεων: cols τίτλοι, sc δείκτης στήλης για στατιστική, gk κλειδί ομάδας (ίδια ρύθμιση)
+function table(id,cols,stat){const o={R:[]},e=$(id);e.innerHTML='<div class="tw"><table></table></div><p class="cap st"></p><div class="seg"><button class="cp">Αντιγραφή πίνακα</button><button class="un">Διαγραφή τελευταίας</button><button class="cl">Καθαρισμός</button></div><p class="cap cm" aria-live="polite"></p>';
+ o.count=g=>o.R.filter(r=>r.g===g).length;o.add=(g,c,x)=>{o.R.push({g,c,x});o.draw()};
+ o.draw=()=>{e.querySelector('table').innerHTML='<tr><th>α/α</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>'+(o.R.map((r,i)=>`<tr><td>${i+1}</td>`+r.c.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length+1}">Καμία μέτρηση ακόμη.</td></tr>`);
+  const l=o.R.at(-1),G=l?o.R.filter(r=>r.g===l.g&&isFinite(r.x)):[];let t='';if(G.length>1&&stat){const s=stats(G.map(r=>r.x));t=`Ίδια ρύθμιση, ${s.n} μετρήσεις, ${stat[0]}: x̄ = <b>${neg(s.m,stat[1])}</b>, s = ${f(s.s,stat[1])}, διάστημα 95 %: ± ${f(s.ci,stat[1])}`}e.querySelector('.st').innerHTML=t;o.on&&o.on()};
+ const strip=s=>String(s).replace(/<[^>]+>/g,'');
+ e.querySelector('.cp').onclick=async()=>{const k=id.slice(0,3),t=[`Δείγμα ${SEED}\t${SECN[k]}\tΑποκάλυψη τιμής: ${SHOWN[k]?'ναι':'όχι'}`,['α/α',...cols.map(strip)].join('\t'),...o.R.map((r,i)=>[i+1,...r.c.map(strip)].join('\t'))].join('\n');let ok=1;
+  try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}e.querySelector('.cm').textContent=ok?'Ο πίνακας αντιγράφηκε. Επικολλήστε τον σε λογιστικό φύλλο.':'Η αντιγραφή δεν επιτράπηκε από τον browser.'};
+ e.querySelector('.un').onclick=()=>{o.R.pop();o.draw()};e.querySelector('.cl').onclick=()=>{o.R=[];o.draw()};RESET.push(()=>{o.R=[];o.draw()});o.draw();return o}
+const reveal=(b,k,m,fn)=>{$(b).onclick=()=>{SHOWN[k]=1;say(m,'Αληθινές τιμές: '+fn()+' Η αποκάλυψη γράφεται στον πίνακα που αντιγράφετε.')}};
+
+// ---------- 1. περίθλαση
+{const v=view('cx',-68,14,11.4);if(v){VIEWS.push(v);v.target.set(0,0,1.9)}let si=0;const T=table('xrdT',['δοκίμιο','κορυφή','2θ (°)','B (°)'],['2θ (°)',3]);
+ const PK=()=>{const s=xSample(SEED);return si?SI.map((q,i)=>({i:100+i,t:tth(.5431,q[1])+s.z,I:[100,55,30][i],w:.12})):s.p.map((q,i)=>{const t=tth(s.a,q[3]);return{i,t:t+s.z,I:q[1],w:fwhm(s.D,t)}})};
+ const sig=(t,P)=>P.reduce((s,p)=>{const u=(t-p.t)/(p.w/2);return s+p.I*(.5/(1+u*u)+.5*Math.exp(-.693*u*u))*(P[0].w/p.w)},0);
+ function gonio(tt,I){if(!v)return;const g=new THREE.Group(),th=tt/2*D2R,A=r=>{for(let i=0;i<48;i++)rod(g,V(r*Math.cos(Math.PI*i/48),.6,r*Math.sin(Math.PI*i/48)),V(r*Math.cos(Math.PI*(i+1)/48),.6,r*Math.sin(Math.PI*(i+1)/48)),.07,mat('#5D7486'))};A(4.7);
+  for(let i=0;i<=18;i++){const a=Math.PI*i/18;rod(g,V(4.7*Math.cos(a),.6,4.7*Math.sin(a)),V(4.35*Math.cos(a),.6,4.35*Math.sin(a)),.03,mat('#1B2F4A'))}
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.3,48),mat(si?'#8a8f98':'#3F6A90'));c.rotation.x=Math.PI/2;c.position.set(0,0,-.17);g.add(c);
+  for(const[s,col]of[[-1,'#2E4A63'],[1,'#0E9594']]){const u=V(s*Math.cos(th),0,Math.sin(th)),b=new THREE.Mesh(new THREE.BoxGeometry(1.3,.9,.9),mat(col));b.position.copy(u).multiplyScalar(4);b.rotation.y=-s*th;g.add(b);if(s<0)arrow(g,u.clone().multiplyScalar(3.3),V(0,0,.02),.06,mat('#E0312F'));else if(I>.03)arrow(g,V(0,0,.02),u.clone().multiplyScalar(3.3),.03+.08*I,mat('#1F6FD1'))}
+  v.set(g,[['πηγή',[-4*Math.cos(th),0,4*Math.sin(th)+1],'#1B2F4A'],['ανιχνευτής',[4*Math.cos(th),0,4*Math.sin(th)+1],'#0a6b6a']])}
+ function draw(){press('xs',si);const P=PK(),tt=+$('xt').value,xs=rng(20,150,650);for(const p of P)for(let k=-12;k<=12;k++)xs.push(p.t+k*p.w/8);xs.sort((a,b)=>a-b);const m=Math.max(...P.map(p=>sig(p.t,P))),r=stream(key(SEED,12,si));
+  $('xtv').textContent=f(tt,2)+'°';plot('xp',{H:330,xr:[20,150],yr:[0,112],xl:'2θ (μοίρες)',yl:'ένταση (σχετική)',xt:[20,40,60,80,100,120,140].map(q=>[q,q]),yt:[[0,'0'],[50,'50'],[100,'100']],curves:[{d:xs.filter(t=>t>=20&&t<=150).map(t=>[t,Math.max(0,100*sig(t,P)/m+1.5+.9*gauss(r))]),w:1.6},{d:[[tt,0],[tt,110]],c:'#E0312F',w:1.6,dash:1}],pts:P.map((p,i)=>[p.t,Math.min(106,100*sig(p.t,P)/m+4),'none',String(i+1)])});gonio(tt,sig(tt,P)/m)}
+ const go=s=>{const t=+$('xt').value,L=PK().map(p=>p.t),q=s>0?L.find(x=>x>t+.06):L.reverse().find(x=>x<t-.06);if(q){$('xt').value=q;draw()}};
+ $('xn').onclick=()=>go(1);$('xb').onclick=()=>go(-1);$('xt').oninput=draw;seg('xs',k=>{si=+k;$('xt').value=20;draw()});
+ $('xgo').onclick=()=>{const t=+$('xt').value,P=PK(),k=P.findIndex(p=>Math.abs(p.t-t)<Math.max(.3,p.w));if(k<0)return say('xm','Εδώ δεν υπάρχει κορυφή. Μετακινήστε πρώτα τον ανιχνευτή.','no');const p=P[k],q=xMeas(SEED,p.i,T.count(p.i)+1);T.add(p.i,[si?'πρότυπο Si':'δείγμα',k+1,f(q.t,2),f(q.B,3)],q.t);say('xm','Καταγράφηκε. Επαναλάβετε στην ίδια κορυφή ή πηγαίνετε στην επόμενη.')};
+ $('xck').onclick=()=>{const s=xSample(SEED),a=val('xa'),D=val('xD');if(!(a>0))return say('xm','Γράψτε την ακμή a σε nm.','no');const o=Math.abs(a-s.a)<.0005,d=D>0?Math.abs(D/s.D-1)<.2:null;say('xm',`<span class="${o?'ok':'no'}">Ακμή a: ${o?'σωστή':'έξω από ±0,0005 nm. Διορθώσατε το μηδέν με το πρότυπο; Είναι σωστό το S κάθε κορυφής;'}</span>`+(d===null?'':` <span class="${d?'ok':'no'}">Κρυσταλλίτης: ${d?'σωστός ως 20 %.':'έξω από 20 %. Αφαιρέσατε το εύρος 0,12° του οργάνου; Μετατρέψατε σε rad;'}</span>`))};
+ reveal('xrv','xrd','xm',()=>{const s=xSample(SEED);return`${s.m}, ${s.t}, a = ${f(s.a,4)} nm, D<sub>c</sub> = ${s.D} nm, σφάλμα μηδενός ${neg(s.z,3)}°.`});RESET.push(()=>{si=0;$('xt').value=20;draw();say('xm','Μετρήστε πρώτα τις τρεις κορυφές του προτύπου πυριτίου.')})}
+
+// ---------- 2. μεταλλογραφία
+{let k=3,fl=1,M,marks=[],au=0;const T=table('metT',['πεδίο','γραμμές','L<sub>T</sub> (μm)','τομές P','μέτρηση','L̄ (μm)'],['L̄ (μm)',2]);
+ function field(){M=mMeas(SEED,fl,k);marks=[];au=0;draw()}
+ function draw(){press('mk',k);let s=`<clipPath id="mcl"><rect width="${FW}" height="${FH}"/></clipPath><g clip-path="url(#mcl)" stroke="#173448" stroke-width=".9" stroke-linejoin="round">`;const col=['#d5e1e9','#c4d3dd','#e2eaef','#b9cad6','#dae5ec'],r=stream(key(SEED,22,fl));for(const P of M.C)s+=`<polygon fill="${col[Math.floor(r()*5)]}" points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`;s+='</g>';
+  lineY(k).forEach((y,i)=>{s+=`<path d="M${LX0} ${y}H${LX1}M${LX0} ${y-4}v8M${LX1} ${y-4}v8" stroke="#C62828" stroke-width="1.3" fill="none"/>`;if(au)for(const x of M.X[i])s+=`<circle cx="${x}" cy="${y}" r="3.4" fill="#1f7a35"/>`});for(const[x,y]of marks)s+=`<circle cx="${x}" cy="${y}" r="3.4" fill="#F2A541" stroke="#173448" stroke-width=".8"/>`;
+  s+=`<path d="M290 ${FH+12}h100M290 ${FH+8}v8M390 ${FH+8}v8" stroke="#173448" stroke-width="2" fill="none"/><text x="284" y="${FH+17}" text-anchor="end" fill="#173448">100 μm</text>`;const e=$('mp');e.setAttribute('viewBox',`0 0 ${FW} ${FH+24}`);e.innerHTML=s;$('mi').innerHTML=`Πεδίο <b>${fl}</b>. Σημάδια σας: <b>${marks.length}</b>. Συνολικό μήκος L<sub>T</sub> = ${k*350} μm.`}
+ $('mp').onclick=e=>{const r=$('mp').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*FW,y=(e.clientY-r.top)/r.height*(FH+24),Y=lineY(k),i=Y.reduce((b,q,j)=>Math.abs(q-y)<Math.abs(Y[b]-y)?j:b,0);if(Math.abs(Y[i]-y)>16||x<LX0-3||x>LX1+3)return;const j=marks.findIndex(m=>m[1]===Y[i]&&Math.abs(m[0]-x)<2.5);j<0?marks.push([x,Y[i]]):marks.splice(j,1);draw()};
+ const rec=(P,h)=>T.add('L',[fl,k,k*350,P,h,f(k*350/P,1)],k*350/P);
+ $('mown').onclick=()=>{if(!marks.length)return say('mm','Πατήστε πρώτα πάνω σε κάθε σημείο όπου η κόκκινη γραμμή κόβει όριο κόκκου.','no');const t=M.X.reduce((a,b)=>a+b.length,0),d=marks.length-t;rec(marks.length,'με το χέρι');au=1;draw();say('mm',d?`Μετρήσατε ${marks.length}. Το πρόγραμμα βρίσκει ${t} (πράσινες κουκκίδες).`:'Ίδιο πλήθος με το πρόγραμμα.',Math.abs(d)<=1?'ok':'no')};
+ $('maut').onclick=()=>{rec(M.X.reduce((a,b)=>a+b.length,0),'πρόγραμμα');au=1;draw()};$('mnx').onclick=()=>{fl++;field()};$('mpv').onclick=()=>{fl=Math.max(1,fl-1);field()};seg('mk',q=>{k=+q;field()});
+ $('mck').onclick=()=>{const G=val('mG');if(!isFinite(G))return say('mm','Γράψτε τον αριθμό G.','no');const g=GL(mTrue(SEED));say('mm',Math.abs(G-g)<.35?`<span class="ok">Σωστά.</span> Η τιμή από 24 άλλα πεδία είναι G = ${f(g,2)}.`:`<span class="no">Απέχει πάνω από 0,35 από την τιμή 24 άλλων πεδίων.</span> Μήπως βάλατε το L̄ σε μm; Ο τύπος το θέλει σε mm. Μήπως χρειάζονται περισσότερα πεδία;`)};
+ reveal('mrv','met','mm',()=>{const L=mTrue(SEED);return`L̄ = ${f(L,1)} μm, G = ${f(GL(L),2)} (24 άλλα πεδία).`});RESET.push(()=>{fl=1;field();say('mm','Πατήστε στις τομές ή αφήστε το πρόγραμμα να μετρήσει.')})}
+
+// ---------- 3. φάσεις
+{let own=0,fl=1;const T=table('fasT',['κράμα','T (°C)','πεδίο','πρόβλεψη V (%)','σημεία από 96','P<sub>P</sub> (%)'],['P<sub>P</sub> (%)',1]);$('fs').innerHTML=SYS.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
+ const st=()=>{if(own){const p=pSample(SEED),s=SYS[p.k];return{k:p.k,s,c:p.c,T:s.Te-1}}const k=+$('fs').value,s=SYS[k];return{k,s,c:+$('fc').value,T:+$('ft').value}};
+ function lim(){const s=SYS[+$('fs').value],c=$('fc'),t=$('ft');c.min=0;c.max=s.Ce;c.step=s.d===1?.5:.01;c.value=s.d===1?40:.4;t.min=s.Te-20;t.max=s.Tm;t.value=s.Te-1}
+ function paint(u,p){const c=$('fp'),x=c.getContext('2d');c.width=PW;c.height=PH;const I=x.createImageData(PW,PH),d=I.data,st_=u.k===2,V=p.V,F=pField(SEED,fl,V,st_),r=stream(key(SEED,32,fl)),CO=[...Array(40)].map(()=>[r()*PW,r()*PH,r()*3.1416]),hex=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)),cA=hex('6FA8D6'),cB=hex(st_?'1B2F4A':'E07A4F'),cH=hex(st_?'3FAE9C':'F9D199'),cW=hex('9cc4e4'),low=u.T<u.s.Te;
+  for(let y=0;y<PH;y+=2)for(let X=0;X<PW;X+=2){let a,bd=0,kk=0;if(st_){const q=F.near(X,y);a=V>=1?true:V<=0?false:F.K[q[0]];bd=q[1]<1.6;kk=q[0]}else{const z=F.val(X,y);a=z<F.z;bd=V<1&&V>0&&Math.abs(z-F.z)<.05}
+   let ang=0;if(!a&&low){if(st_)ang=(kk*2.399)%3.1416;else{let m=1e9;for(const q of CO){const e=(q[0]-X)**2+(q[1]-y)**2;if(e<m){m=e;ang=q[2]}}}}
+   for(let j=0;j<2;j++)for(let i=0;i<2;i++){const h=a?(st_?cW:cA):low?(Math.sin(((X+i)*Math.cos(ang)+(y+j)*Math.sin(ang))*1.05)>(st_?.55:.05)?cB:(st_?cW:cA)):cH,o=4*((y+j)*PW+X+i);for(let w=0;w<3;w++)d[o+w]=bd?40:h[w];d[o+3]=255}}
+  x.putImageData(I,0,0);x.strokeStyle='#C62828';x.lineWidth=2;for(const[a,b]of pGrid()){x.beginPath();x.moveTo(a-5,b);x.lineTo(a+5,b);x.moveTo(a,b-5);x.lineTo(a,b+5);x.stroke()}}
+ function draw(){press('fo',own);$('fk').hidden=!!own;const u=st(),s=u.s,p=phases(s,u.c,u.T),X=s.d===1?100:1,lo=s.Te-60,hi=s.Tm+30;$('fcv').textContent=f(u.c,s.d)+' % '+s.b;$('ftv').textContent=f(u.T,0)+' °C';
+  const C=[{d:s.La,c:'#1F6FD1'},{d:s.Sa,c:'#1F6FD1'},{d:[[s.Ca,s.Te],[X===1?1:s.Cb,s.Te]],c:'#1F6FD1'}];if(X===100)C.push({d:s.Lb,c:'#1F6FD1'},{d:s.Sb,c:'#1F6FD1'});if(!own){C.push({d:[[u.c,lo],[u.c,hi]],c:'#7a8b95',w:1.2,dash:1});if(!p.one)C.push({d:[[p.C1,u.T],[p.C2,u.T]],c:'#E0312F',w:3})}
+  const stp=X===1?50:X===100&&s.Te>500?100:50;plot('fd',{H:320,xr:[0,X],yr:[lo,hi],xl:`% κ.β. ${s.b}`,yl:'T (°C)',xt:(X===1?[0,.2,.4,.6,.8,1]:[0,20,40,60,80,100]).map(q=>[q,X===1?f(q,1):q]),yt:rng(Math.ceil(lo/stp)*stp,Math.floor(hi/stp)*stp,Math.floor(hi/stp)-Math.ceil(lo/stp)).map(q=>[q,f(q,0)]),curves:C,pts:own?[]:[[u.c,u.T,'#E0312F']]});
+  const lw=u.T<s.Te,ot=lw?s.mix:s.hot;$('fi').innerHTML=own?`Το δείγμα σας είναι κράμα <b>${s.n}</b> με άγνωστη σύσταση, κάτω από την ευτηκτική του πλευρά. Ψύχθηκε αργά και εξετάζεται αμέσως κάτω από τους ${s.Te} °C. ${u.k===2?'Ανοιχτό: φερρίτης. Ριγωτό: περλίτης.':'Γαλάζιο συμπαγές: πρωτογενής α. Ριγωτό: ευτηκτικό.'} Πεδίο ${fl}.`:p.one?`Μία περιοχή: <b>${p.one}</b>. Δεν υπάρχει μοχλός.`:`Συμπαγές γαλάζιο: <b>${s.pri}</b>${lw?' (πρωτογενής)':''}. Υπόλοιπο: <b>${ot}</b>. Άκρα της γραμμής σύνδεσης: ${f(p.C1,s.d===1?1:3)} και ${f(p.C2,s.d===1?1:2)} % ${s.b}. Πεδίο ${fl}.`;paint(u,p)}
+ $('fgo').onclick=()=>{const u=st(),p=phases(u.s,u.c,u.T);if(p.one&&!own)return say('fm','Σε μονοφασική περιοχή δεν υπάρχει κλάσμα να μετρηθεί.','no');const h=pMeas(SEED,fl,p.V,u.k===2),pr=val('fv');T.add([own,u.k,u.c,u.T].join(),[own?u.s.n+' (δείγμα)':`${u.s.n}, ${f(u.c,u.s.d)} %`,f(u.T,0),fl,isFinite(pr)?f(pr,1):'–',h,f(h/.96,1)],h/.96);say('fm','Καταγράφηκε. Αλλάξτε πεδίο και επαναλάβετε.');fl++;draw()};
+ $('fnx').onclick=()=>{fl++;draw()};seg('fo',q=>{own=+q;fl=1;$('fv').value='';draw()});$('fs').onchange=()=>{lim();fl=1;draw()};$('fc').oninput=$('ft').oninput=draw;
+ $('fck').onclick=()=>{if(!own)return say('fm','Ο έλεγχος αφορά το «Δείγμα μου».','no');const c=val('fa'),u=st(),tol=u.k===2?.04:3;if(!isFinite(c))return say('fm','Γράψτε τη σύσταση.','no');say('fm',Math.abs(c-u.c)<=tol?`<span class="ok">Σωστά μέσα σε ±${f(tol,u.k===2?2:0)} μονάδες.</span>`:'<span class="no">Έξω από το όριο.</span> Μετατρέψατε το κλάσμα όγκου σε κλάσμα μάζας; Μετρήσατε αρκετά πεδία;')};
+ reveal('frv','fas','fm',()=>{const p=pSample(SEED),s=SYS[p.k],q=phases(s,p.c,s.Te-1);return`${s.n} με ${f(p.c,s.d)} % ${s.b}, W = ${f(100*q.W,1)} %, V = ${f(100*q.V,1)} %.`});lim();RESET.push(()=>{fl=1;draw();say('fm','Γράψτε την πρόβλεψή σας και μετρήστε.')})}
+
+// ---------- 4. Jominy
+{const v=view('cj',-50,14,13.5);if(v){VIEWS.push(v);v.target.set(0,0,4.2)}let own=0,cu=0;const T=table('jomT',['χάλυβας','T<sub>A</sub> (°C)','x<sub>J</sub> (mm)','σκληρότητα HRC'],['HRC',1]);$('js').innerHTML=Object.keys(HJ).map(k=>`<option value="${k}"${k==='4140'?' selected':''}>${k}</option>`).join('');
+ const nm=()=>own?jSample(SEED):$('js').value,col=h=>{const S=[[10,[43,108,196]],[25,[53,182,201]],[38,[124,200,98]],[48,[246,196,69]],[60,[222,58,43]]];let i=0;while(i<3&&h>S[i+1][0])i++;const t=Math.max(0,Math.min(1,(h-S[i][0])/(S[i+1][0]-S[i][0])));return new THREE.Color(...S[i][1].map((q,j)=>(q+(S[i+1][1][j]-q)*t)/255))};
+ function draw(){press('jo',own);$('jk').hidden=!!own;const c=STEEL[nm()],x=+$('jx').value,TA=+$('jT').value,a=A3(c[0]);$('jxv').textContent=f(x,1)+' mm';$('jTv').textContent=TA+' °C';
+  rows('jr',[['C',f(c[0],2)+' %'],...(own?[['Mn, Cr, Ni, Mo','άγνωστα']]:[['Mn, Cr, Ni, Mo',c.slice(1,5).map(q=>f(q,2)).join(' | ')]]),['A3 από το διάγραμμα',f(a,0)+' °C'],['Ρυθμός ψύξης εκεί',(rate(x)>=10?f(rate(x),0):f(rate(x),1))+' °C/s']]);
+  const cs=['#E0312F','#1F6FD1','#23994A','#D98323','#8E3FB8'],K=['4340','4140','8640','5140','1040'],xx=rng(1.5,50,97),C=cu?K.map((k,i)=>({d:xx.map(q=>[q,hrc(STEEL[k],q)]),c:cs[i],w:1.8})):[],P=T.R.map(r=>[r.p[0],Math.max(20,r.p[1]),'#173448']);plot('jp',{H:330,xr:[0,50],yr:[20,62],xl:'απόσταση από το βαμμένο άκρο (mm)',yl:'HRC',xt:[0,10,20,30,40,50].map(q=>[q,q]),yt:[20,30,40,50,60].map(q=>[q,q]),curves:[...C,{d:[[x,20],[x,62]],c:'#7a8b95',w:1.3,dash:1}],pts:P});
+  if(cu)$('jl').innerHTML=K.map((k,i)=>`<b style="color:${cs[i]}">${k}</b>`).join(' · ');else $('jl').textContent='Τα σημεία είναι οι μετρήσεις σας.';
+  if(!v)return;const g=new THREE.Group(),known=!own,n=50;for(let i=0;i<n;i++){const h=known?hrc(c,Math.max(1.5,2*(i+.5))):0,m=new THREE.Mesh(new THREE.CylinderGeometry(1.27,1.27,.2,40),new THREE.MeshStandardMaterial({color:known?col(h):0x9fb0bc,roughness:.4,metalness:.1}));m.rotation.x=Math.PI/2;m.position.z=.2*(i+.5);g.add(m)}
+  const w=mat(0x5fb4e6,{transparent:true,opacity:.55}),nz=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1,24),mat(0x5D7486));nz.rotation.x=Math.PI/2;nz.position.z=-2.4;g.add(nz);rod(g,V(0,0,-1.9),V(0,0,-.05),.42,w);for(let i=0;i<14;i++){const q=i/14*6.283;rod(g,V(.35*Math.cos(q),.35*Math.sin(q),-.12),V(1.9*Math.cos(q),1.9*Math.sin(q),-.75),.07,w)}
+  const q=x/10,dn=V(.643,-.766,0);ball(g,dn.clone().multiplyScalar(1.3).setZ(q),.13,mat(0x1B2F4A));arrow(g,dn.clone().multiplyScalar(3.4).setZ(q),dn.clone().multiplyScalar(1.45).setZ(q),.07,mat(0x8E3FB8));for(const r of T.R)ball(g,dn.clone().multiplyScalar(1.28).setZ(r.p[0]/10),.08,mat(0xF2A541));v.set(g,[['νερό',[0,0,-3.3],'#1F6FD1'],['x = '+f(x,1),[dn.x*5.2,dn.y*5.2,q],'#8E3FB8']])}
+ T.on=()=>draw();
+ $('jgo').onclick=()=>{const c=STEEL[nm()],x=+$('jx').value,TA=+$('jT').value,a=A3(c[0]);if(TA<a+20){const C2=cgA(Math.max(727,TA)),W=TA<727?1:Math.max(0,(C2-c[0])/(C2-.022*(912-TA)/185));return say('jm',TA<a?`Κάτω από την A3 (${f(a,0)} °C) μένει ${W>=1?'όλος ο':f(100*W,0)+' %'} φερρίτης αδιάλυτος. Η δοκιμή δεν είναι έγκυρη.`:'Πολύ κοντά στην A3. Δώστε τουλάχιστον 20 °C περιθώριο.','no')}if(TA>a+80)return say('jm','Πάνω από A3 + 80 °C οι κόκκοι μεγαλώνουν και οι καμπύλες δεν ισχύουν. Χαμηλώστε τη θερμοκρασία.','no');
+  const g=[own,nm(),x].join(),h=jMeas(own?SEED:SEED+1e5,c,x,T.count(g)+1);T.R.push({g,c:[own?'δείγμα':nm(),TA,f(x,1),h?f(h,1):'κάτω από 20'],x:h||NaN,p:[x,h]});T.draw();say('jm',h?'Καταγράφηκε.':'Η κλίμακα Rockwell C δεν χρησιμοποιείται κάτω από 20. Εκεί μετράμε σε άλλη κλίμακα.',h?'':'no')};
+ seg('jo',q=>{own=+q;T.R=[];T.draw()});$('js').onchange=()=>{T.R=[];T.draw()};$('jx').oninput=$('jT').oninput=draw;$('jcu').onclick=()=>{cu=1-cu;$('jcu').setAttribute('aria-pressed',!!cu);draw()};
+ $('jck').onclick=()=>{if(!own)return say('jm','Ο έλεγχος αφορά το «Δείγμα μου».','no');const q=$('ja').value;say('jm',q===jSample(SEED)?'<span class="ok">Σωστά.</span>':'<span class="no">Όχι.</span> Συγκρίνετε με τις προβλέψεις σε απόσταση 15 έως 30 mm, όπου οι καμπύλες απέχουν περισσότερο.')};
+ reveal('jrv','jom','jm',()=>jSample(SEED)+'.');RESET.push(()=>{T.R=[];T.draw();say('jm','Ρυθμίστε τη θερμοκρασία ωστενιτοποίησης, διαλέξτε θέση και μετρήστε.')})}
+
+// ---------- 5. κελί
+{let ft=0;const T=table('kelT',['δοκίμιο','S<sub>Cu</sub>/S','t (ημ.)','V (V, SHE)','Δm (g)'],['Δm (g)',3]);
+ const fit=()=>{const l=T.R.at(-1);if(!l)return null;const R=T.R.filter(r=>r.q===l.q),n=R.length,X=R.map(r=>r.t),Y=R.map(r=>r.x),mx=X.reduce((a,b)=>a+b,0)/n,my=Y.reduce((a,b)=>a+b,0)/n,sx=X.reduce((a,b)=>a+(b-mx)**2,0);if(!sx)return null;const b=X.reduce((a,q,i)=>a+(q-mx)*(Y[i]-my),0)/sx;return{b,a:my-b*mx,n,R}};
+ function draw(){const m=$('km').value,q=+$('kq').value,t=+$('kt').value;$('kqv').textContent=q?f(q,1):'χωρίς χαλκό';$('ktv').textContent=t+' ημέρες';const l=T.R.at(-1),R=l?T.R.filter(r=>r.q===l.q):[],F=fit(),top=Math.max(1,...R.map(r=>r.x))*1.2,s=top/5,e=10**Math.floor(Math.log10(s)),h=[1,2,5,10].map(k=>k*e).find(k=>k>=s);
+  plot('kp',{H:320,xr:[0,190],yr:[0,top],xl:'χρόνος (ημέρες)',yl:'απώλεια μάζας Δm (g)',xt:[0,30,60,90,120,150,180].map(v=>[v,v]),yt:rng(0,Math.floor(top/h)*h,Math.floor(top/h)).map(v=>[v,f(v,h<1?1:0)]),curves:ft&&F?[{d:[[0,F.a],[190,F.a+190*F.b]],c:'#23994A',w:2}]:[],pts:R.map(r=>[r.t,r.x,'#173448'])});
+  rows('kr',[['Εμβαδό δοκιμίου','109 cm²'],['Πυκνότητα',f(MET[m].r,2)+' g/cm³'],['Κλίση Δm/t',ft&&F?f(F.b*1e3,1)+' mg/ημέρα':'–'],['Τομή στο t = 0',ft&&F?neg(F.a,3)+' g':'–']])}
+ T.on=()=>draw();$('km').innerHTML=['Fe','Zn','Al'].map(k=>`<option value="${k}">${MET[k].n}</option>`).join('');$('km').onchange=$('kq').oninput=$('kt').oninput=draw;
+ $('kgo').onclick=()=>{const m=$('km').value,q=+$('kq').value,t=+$('kt').value,g=[m,q,t].join(),d=kMeas(SEED,m,q,t,T.count(g)+1);if(d.dm>.4*15*MET[m].r)return say('kmm','Το δοκίμιο έχασε πάνω από το 40 % της μάζας του και το εμβαδό του άλλαξε. Διαλέξτε μικρότερο χρόνο.','no');T.R.push({g,q:m+q,t,x:d.dm,c:[MET[m].n,f(q,1),t,neg(d.V,3),f(d.dm,2)]});T.draw();say('kmm','Καταγράφηκε. Μια μέτρηση σε έναν μόνο χρόνο δεν ξεχωρίζει τη διάβρωση από τη μάζα που αφαιρεί ο καθαρισμός.')};
+ $('kft').onclick=()=>{ft=1-ft;$('kft').setAttribute('aria-pressed',!!ft);draw()};
+ $('kck').onclick=()=>{const a=val('ka'),m=$('km').value,q=+$('kq').value,s=kState(SEED,m,q);if(!(a>=0))return say('kmm','Γράψτε τον ρυθμό σε mm/έτος.','no');say('kmm',Math.abs(a/s.cpr-1)<.06?'<span class="ok">Σωστά μέσα σε 6 %.</span>':'<span class="no">Απέχει πάνω από 6 %.</span> Χρησιμοποιήσατε την κλίση ή μόνο ένα σημείο; Διαιρέσατε με την πυκνότητα και το εμβαδό;')};
+ reveal('krv','kel','kmm',()=>{const s=kSample(SEED),q=kState(SEED,$('km').value,+$('kq').value);return`i<sub>L</sub> = ${f(s.L,3)} A/m², μάζα καθαρισμού ${f(s.m0,3)} g, CPR για την τρέχουσα ρύθμιση ${f(q.cpr,3)} mm/έτος.`});RESET.push(()=>{draw();say('kmm','Διαλέξτε δοκίμιο και χρόνο και πατήστε «Μέτρηση».')})}
+
+// ---------- 6. πρόκληση
+{let u=1,h=0,used,over;const N=['Δυναμικό στη θάλασσα','Περίθλαση','Μεταλλογραφία, 3 πεδία','Jominy σε μία θέση'],H=[1,3,2,5],T=table('proT',['πείραμα','ώρες','αποτέλεσμα']);$('pa').innerHTML='<option value="">Διαλέξτε υλικό</option>'+CAND.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+ const draw=()=>{press('pu',u);$('pxv').textContent=f(+$('px').value,1)+' mm';rows('pr',[['Ώρες που ξοδέψατε',h+' από 12'],['Διαφορετικά πειράματα',used.size]])};
+ const reset=()=>{h=0;used=new Set;over=0;T.R=[];T.draw();$('pa').value='';say('pm','Άγνωστο δοκίμιο στον πάγκο. Ποιο πείραμα αξίζει να γίνει πρώτο;');draw()};
+ seg('pt',w=>{w=+w;if(over)return say('pm','Η απάντηση δόθηκε. Διαλέξτε άλλο άγνωστο.');if(h+H[w]>12)return say('pm','Δεν φτάνουν οι ώρες. Δώστε απάντηση.','no');const x=+$('px').value,g=w+(w===3?'x'+x:''),q=qTest(SEED,u,w,x,T.count(g)+1);h+=H[w];used.add(w);T.add(g,[N[w]+(w===3?`, ${f(x,1)} mm`:''),H[w],w===0?neg(q[0],3)+' V (SHE)':w===1?'2θ = '+q.map(t=>f(t,2)).join(', ')+'°':q===null?(w===2?'μία φάση, χωρίς περλίτη':'το υλικό δεν βάφεται'):w===2?'περλίτης '+q.join(', ')+' από 96 σημεία':q[0]?f(q[0],1)+' HRC':'κάτω από 20 HRC']);draw();say('pm','Ποιοι υποψήφιοι αποκλείονται τώρα;')});
+ $('px').oninput=draw;seg('pu',k=>{u=+k;reset()});
+ $('pgo').onclick=()=>{const a=$('pa').value;if(a==='')return say('pm','Διαλέξτε υλικό από τη λίστα.','no');if(used.size<2)return say('pm','Χρειάζονται τεκμήρια από δύο τουλάχιστον διαφορετικά πειράματα.','no');over=1;const t=qSample(SEED,u);say('pm',+a===t?`<b class="ok">Σωστά: ${CAND[t]}.</b> Ξοδέψατε ${h} ώρες. ${h<=(t<2?4:t===2||t===4?5:8)?'Πολύ οικονομικός σχεδιασμός.':'Ποιο πείραμα δεν απέκλεισε κανέναν υποψήφιο;'}`:`<b class="no">Όχι.</b> Ήταν ${CAND[t]}. Βρείτε ποια μέτρηση διαφωνούσε με την απάντησή σας.`)};
+ used=new Set;RESET.push(reset)}
+setSeed(48);
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

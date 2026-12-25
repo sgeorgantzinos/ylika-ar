@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Κατεργασίες των μετάλλων: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Διαδραστικό εργαστήριο κατεργασιών: θερμικός κύκλος συγκόλλησης και ζώνες, σχεδίαση τροφοδότη χυτού, πρόγραμμα έλασης, τήξη στρώσης σκόνης και πρόκληση ασφαλούς ραφής.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+svg.plot{display:block;width:100%;height:auto;background:var(--card);border-radius:10px;font:13px "Noto Sans",sans-serif}svg.plot text{fill:var(--ink)}svg.plot .ax{stroke:var(--ink);fill:none}svg.plot .gr{stroke:var(--line)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Κατεργασίες των μετάλλων: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 16 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#raphi">Συγκόλληση</a><a href="#kefali">Τροφοδότης χυτού</a><a href="#elasi">Έλαση</a><a href="#skoni">Τήξη σκόνης</a><a href="#proklisi">Πρόκληση</a><a href="#kodikas">Κώδικας</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<style>.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 8px}.sl label{margin:0}.sl output{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3}canvas.flat{height:auto;cursor:default;border-radius:10px;touch-action:auto}.cap{font-size:14px;color:var(--mut);margin:6px 0 14px}</style>
+<section id="s-raphi"><h2>Ο θερμικός κύκλος μιας ραφής</h2><p>Αλλάξτε ρεύμα, ταχύτητα, πάχος και προθέρμανση. Δείτε πόσο πλατιά γίνεται η θερμικά επηρεασμένη ζώνη και πόσο σκληρή.</p>
+<div class="seg"><button data-wm="0">S355, 0,17 % C</button><button data-wm="1">Θερμομηχανικός, 0,08 % C</button></div>
+<div class="two"><div><canvas id="wc" class="flat" width="640" height="300" role="img" aria-label="Τομή ραφής με τις ζώνες"></canvas><p class="cap">Τομή. Κόκκινο: τήγμα. Πορτοκαλί: χονδρόκοκκη ζώνη. Πράσινο: λεπτόκοκκη. Γαλάζιο: μερική μετατροπή. Οι ζώνες υπολογίζονται για παχύ έλασμα.</p>
+<svg id="wp" role="img" aria-label="Θερμοκρασία με τον χρόνο"></svg><p class="cap">Κόκκινο: χονδρόκοκκη ζώνη, κορυφή 1350 °C. Μπλε: το σημείο που διαλέγετε. Διακεκομμένες: 800 και 500 °C. Οι καμπύλες ισχύουν για παχύ έλασμα.</p></div>
+<div id="wctl"><dl id="wr"></dl><p class="msg" id="wm" aria-live="polite"></p></div></div></section>
+<section id="s-kefali"><h2>Σχεδιάστε τον τροφοδότη</h2><p>Το χυτό έχει βάση 300 × 160 × 40 mm και κυβικό ομφαλό. Ο τροφοδότης πρέπει να στερεοποιηθεί τελευταίος και να δώσει αρκετό τήγμα.</p>
+<div class="two"><div><div class="stage"><canvas id="kc"></canvas><span class="hint">Σύρετε για περιστροφή</span></div><p class="cap">Χρώμα: χρόνος στερεοποίησης, από μπλε (πρώτο) σε κόκκινο (τελευταίο).</p><svg id="kp" role="img" aria-label="Χρόνος στερεοποίησης με το μέτρο"></svg><p class="cap">Σκούρο σημείο: βάση. Πετρόλ: ομφαλός. Κόκκινο: τροφοδότης.</p></div>
+<div id="kctl"><dl id="kr"></dl><p class="msg" id="km" aria-live="polite"></p></div></div></section>
+<section id="s-elasi"><h2>Πρόγραμμα ψυχρής έλασης</h2><p>Μαλακός χάλυβας, πλάτος 1000 mm. Μοιράστε τη μείωση σε περάσματα με ίση λογαριθμική παραμόρφωση.</p>
+<div class="two"><div><svg id="rp" role="img" aria-label="Τάση ροής και περάσματα"></svg><p class="cap">Μπλε: τάση ροής. Κόκκινα σημεία: κατάσταση μετά από κάθε πέρασμα.</p><svg id="rf" role="img" aria-label="Δύναμη ανά πέρασμα"></svg><p class="cap">Δύναμη σε κάθε πέρασμα (MN).</p></div>
+<div id="rctl"><dl id="rr"></dl><p class="msg" id="rm" aria-live="polite"></p></div></div></section>
+<section id="s-skoni"><h2>Τήξη στρώσης σκόνης: πυκνό ή με κενά;</h2><p>Κάθε γραμμή του λέιζερ αφήνει ένα λουτρό. Βρείτε την πιο γρήγορη σάρωση που δεν αφήνει άτηκτη σκόνη.</p>
+<div class="two"><div><canvas id="sc" class="flat" width="640" height="360" role="img" aria-label="Τομή με τα λουτρά τήξης"></canvas><p class="cap">Τομή κάθετη στις γραμμές, με όλες τις στρώσεις ευθυγραμμισμένες (χειρότερη περίπτωση). Σκούρο: άτηκτη σκόνη. Τα μεγέθη του λουτρού τα ορίζετε εσείς, δεν υπολογίζονται από την ισχύ.</p></div>
+<div id="sctl"><dl id="sr"></dl><p class="msg" id="sm" aria-live="polite"></p></div></div></section>
+<section id="s-proklisi"><h2>Πρόκληση: ασφαλής ραφή</h2><p>Χάλυβας S355 του βιβλίου, πάχος 30 mm, 28 V, η<sub>w</sub> = 0,8, υδρογόνο 5 ml/100 g. Σχεδιάστε τη ραφή με όσο γίνεται μικρότερη προθέρμανση.</p>
+<div class="two"><div><svg id="qp" role="img" aria-label="Σκληρότητα με τον χρόνο ψύξης"></svg><p class="cap">Μπλε: σκληρότητα της ζώνης. Διακεκομμένη: όριο 350 HV. Κόκκινο σημείο: η ραφή σας.</p>
+<div class="msg"><b>Κανόνες.</b> Σκληρότητα έως 350 HV. Πλάτος ΘΕΖ έως 2,8 mm. Προθέρμανση τουλάχιστον όση ζητά ο τύπος του CET.</div></div>
+<div id="qctl"><div class="seg"><button class="go" id="qgo">Έλεγχος</button></div><p class="msg" id="qm" aria-live="polite">Χωρίς προθέρμανση η ραφή αυτή δεν γίνεται δεκτή. Πόσο χαμηλά μπορείτε να φτάσετε;</p><dl id="qr"></dl></div></div></section>
+
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[
+ {
+  "titlos": "Θέμα 16.Θ1: πρώτο πέρασμα σε έλασμα 30 mm (60 λεπτά)",
+  "ekfonisi": "Δύο ελάσματα χάλυβα 30 mm συγκολλώνται με ηλεκτρόδιο: 25 V, 180 A, 4,0 mm/s, η<sub>w</sub> = 0,8, F₂ = F₃ = 1, T₀ = 20 °C. Ανάλυση (% κ.β.): C 0,16, Si 0,25, Mn 1,30, Cr 0,05, Mo 0,01, Ni 0,04, Cu 0,12. Όριο 350 HV. Ζητούνται: (α) q<sub>w</sub> και t<sub>8/5</sub>, (β) η σκληρότητα της ΘΕΖ, (γ) η προθέρμανση για H<sub>D</sub> = 5 ml/100 g, (δ) η σκληρότητα με προθέρμανση 100 °C, (ε) το πλάτος της ΘΕΖ χωρίς προθέρμανση.",
+  "vimata": [
+   {
+    "titlos": "(α) Χρόνος ψύξης",
+    "html": "q<sub>w</sub> = 0,8·25·180/4,0 = 900 J/mm = <b>0,90 kJ/mm</b>.<br>3Δ: 6600·0,90·(1/480 − 1/780) = 4,76 s.<br>2Δ: 4214·10⁵·0,90²/30²·(1/480² − 1/780²) = 1,02 s.<br>Ισχύει ο μεγαλύτερος: <b>t<sub>8/5</sub> = 4,8 s</b>."
+   },
+   {
+    "titlos": "(β) Σκληρότητα",
+    "html": "CE* = 0,373 και log 4,76 = 0,678.<br>HV = 2019·[0,16·0,661 + 0,3·0,213] + 66·0,458 = <b>373</b>.<br>Ξεπερνά τα 350 και είναι κάτω από το όριο του μαρτενσίτη, 802·0,16 + 305 = 433."
+   },
+   {
+    "titlos": "(γ) Προθέρμανση",
+    "html": "CET = 0,16 + 0,131 + 0,0085 + 0,001 = 0,301.<br>T = 209,4 + 111,2 + 108,9 − 14,5 − 328 = <b>87 °C</b>."
+   },
+   {
+    "titlos": "(δ) Με προθέρμανση 100 °C",
+    "html": "t<sub>8/5</sub> = 6200·0,90·(1/400 − 1/700) = 5,98 s, άρα <b>351 HV</b>.<br>Είναι οριακά πάνω από το όριο. Διαλέγουμε 110 °C ή λίγο μεγαλύτερη q<sub>w</sub>."
+   },
+   {
+    "titlos": "(ε) Πλάτος ΘΕΖ",
+    "html": "r(1500) = 4,27 mm και r(727) = 6,17 mm, άρα πλάτος <b>1,9 mm</b>."
+   },
+   {
+    "titlos": "Έλεγχος",
+    "html": "Τα 350 HV απαιτούν t<sub>8/5</sub> = 6,07 s, λίγο πάνω από τα 5,98 s του (δ). Στην καρτέλα «Συγκόλληση» βάλτε 25 V, 180 A, 4,0 mm/s και 30 mm. Ο χρόνος πρέπει να βγει 4,8 s. Η σκληρότητα εκεί είναι μεγαλύτερη, γιατί ο S355 της καρτέλας έχει περισσότερο άνθρακα."
+   }
+  ]
+ },
+ {
+  "titlos": "Θέμα 16.Θ2: από την πλάκα στο κύπελλο (60 λεπτά)",
+  "ekfonisi": "Πλάκα μαλακού χάλυβα 400 × 400 × 40 mm χυτεύεται με B = 0,0376 min/mm². Ελαύνεται θερμή σε 4,0 mm (R = 300 mm, μ = 0,35) και ψυχρή σε 2,8 mm (R = 250 mm, μ = 0,10, πλάτος 400 mm, k<sub>f</sub> = 600 φ<sup>0,21</sup> MPa). Ζητούνται: (α) ο χρόνος στερεοποίησης, (β) η φ της θερμής έλασης και τα ελάχιστα περάσματα από την τριβή, (γ) η δύναμη της ψυχρής έλασης, (δ) ο δίσκος για κύπελλο d = 100, h = 70 mm μετά από ανόπτηση, με LDR = 2,1, (ε) η γωνία που μένει σε λωρίδα χωρίς ανόπτηση, που λυγίστηκε 90° με R<sub>i</sub> = 12 mm και σ<sub>Y</sub> = 480 MPa.",
+  "vimata": [
+   {
+    "titlos": "(α) Χύτευση",
+    "html": "M<sub>c</sub> = 6,40·10⁶/(3,84·10⁵) = 16,7 mm.<br>t<sub>s</sub> = 0,0376·16,67² = <b>10,4 min</b>."
+   },
+   {
+    "titlos": "(β) Θερμή έλαση",
+    "html": "φ = ln 10 = <b>2,30</b>.<br>Δh<sub>max</sub> = 0,35²·300 = 36,8 mm και χρειάζονται 36 mm. Από την τριβή αρκεί <b>ένα πέρασμα</b>. Στην πράξη γίνονται πολλά, λόγω δύναμης και ισχύος."
+   },
+   {
+    "titlos": "(γ) Ψυχρή έλαση",
+    "html": "φ = 0,357, L = √(250·1,2) = 17,3 mm, k<sub>fm</sub> = 600·0,357<sup>0,21</sup>/1,21 = 399 MPa.<br>F = 1,2·399·400·17,3 = <b>3,3 MN</b>. Η Δh = 1,2 mm είναι μικρότερη από 2,5 mm."
+   },
+   {
+    "titlos": "(δ) Κοίλανση",
+    "html": "D₀ = √(100² + 4·100·70) = <b>195 mm</b>.<br>β = 1,95, μικρότερο από 2,1. Βγαίνει με <b>ένα βήμα</b>."
+   },
+   {
+    "titlos": "(ε) Ελαστική επαναφορά",
+    "html": "1/R<sub>f</sub> = 1/12 − 3·480/(200 000·2,8) = 0,0808 mm⁻¹, άρα R<sub>f</sub> = 12,38 mm.<br>Μένουν 90·12/12,38 = <b>87,2°</b>."
+   },
+   {
+    "titlos": "Έλεγχος",
+    "html": "Το σ<sub>Y</sub> = 480 MPa συμφωνεί με k<sub>f</sub> = 600·0,357<sup>0,21</sup> = 483 MPa. Στην καρτέλα «Έλαση» δοκιμάστε 4,0 σε 1,9 mm και δείτε πώς μεγαλώνει η δύναμη."
+   }
+  ]
+ }
+]</script>
+<script type="text/plain" id="py"># Κεφ. 16: κύκλος συγκόλλησης, σκληρότητα ΘΕΖ, πρόγραμμα έλασης, τροφοδότης χυτού
+from math import pi, exp, log, log10, sqrt
+
+def t85(Q, T0, d, F2=1.0, F3=1.0):       # EN 1011-2· Q σε kJ/mm, d σε mm
+    g = lambda n: 1/(500 - T0)**n - 1/(800 - T0)**n
+    t3 = (6700 - 5*T0)*Q*g(1)*F3
+    t2 = (4300 - 4.3*T0)*1e5*(Q/d)**2*g(2)*F2
+    return max(t2, t3), "3Δ" if t3 >= t2 else "2Δ"
+
+def HV(C, CE, t):                         # Düren: C και CE* σε %, t σε s
+    h = 2019*(C*(1 - 0.5*log10(t)) + 0.3*(CE - C)) + 66*(1 - 0.8*log10(t))
+    return max(350*CE + 101, min(802*C + 305, h))
+
+C, CE = 0.17, 0.419                       # χάλυβας S355 του κεφαλαίου
+print("1. Έλασμα 25 mm, χωρίς προθέρμανση")
+for Q in (0.6, 1.12, 1.6, 2.5):
+    t, k = t85(Q, 20, 25)
+    print(f"  Q = {Q:4.2f} kJ/mm   t8/5 = {t:5.1f} s ({k})   {HV(C, CE, t):3.0f} HV")
+a, b = 0.3, 4.0                           # διχοτόμηση για 350 HV
+while b - a > 1e-6:
+    m = (a + b)/2
+    if HV(C, CE, t85(m, 20, 25)[0]) > 350: a = m
+    else: b = m
+print(f"  350 HV με Q = {a:.2f} kJ/mm")
+
+print("2. Θερμικός κύκλος, q = 1,12 kJ/mm, παχύ έλασμα")
+lam, rc = 24.1, 7.83e6                    # W/(m K), J/(m3 K)
+def T(r, t, q=1.12e6, T0=20):             # r σε m, t σε s
+    return T0 + q/(2*pi*lam*t)*exp(-r*r*rc/(4*lam*t))
+for r in (4.8, 5.5, 6.3, 7.0):
+    P = [(T(r/1000, i/100), i/100) for i in range(20, 6000)]
+    Tm, tm = max(P)
+    up = sum(0.01 for x, s in P if x > 727)
+    c = [s for x, s in P if s > tm and 500 < x < 800]
+    s = f"{max(c) - min(c):.1f} s" if Tm > 800 else "δεν ορίζεται"
+    print(f"  r = {r} mm   κορυφή {Tm:4.0f} °C στα {tm:.1f} s   πάνω από 727: {up:.1f} s   t8/5: {s}")
+
+print("3. Ψυχρή έλαση 3,0 σε 1,2 mm, πλάτος 1000 mm, R = 250 mm")
+h, f, n = 3.0, 0.0, 4
+for i in range(1, n + 1):
+    h1 = 3.0*(1.2/3.0)**(i/n)             # ίση φ σε κάθε πέρασμα
+    f1 = log(3.0/h1)
+    k = 600*(f1**1.21 - f**1.21)/1.21/(f1 - f)
+    F = 1.2*k*1000*sqrt(250*(h - h1))
+    print(f"  {i}: {h:.2f} σε {h1:.2f} mm   kf = {k:3.0f} MPa   F = {F/1e6:.2f} MN")
+    h, f = h1, f1
+
+print("4. Τροφοδότης H = 1,5 D για χυτό με M = 20 mm και V = 2920 cm3")
+D = 60
+while True:
+    V, S = pi/4*D**2*1.5*D, pi*D*1.5*D + pi/4*D**2
+    if V/S >= 1.2*20 and 0.14*V >= 0.03*(2.92e6 + V): break
+    D += 1
+print(f"  D = {D} mm, M = {V/S:.1f} mm, V = {V/1e3:.0f} cm3")
+</script>
+<script type="text/plain" id="pyout">1. Έλασμα 25 mm, χωρίς προθέρμανση
+  Q = 0.60 kJ/mm   t8/5 =   3.2 s (3Δ)   441 HV
+  Q = 1.12 kJ/mm   t8/5 =   5.9 s (3Δ)   387 HV
+  Q = 1.60 kJ/mm   t8/5 =   8.5 s (3Δ)   352 HV
+  Q = 2.50 kJ/mm   t8/5 =  13.2 s (3Δ)   308 HV
+  350 HV με Q = 1.63 kJ/mm
+2. Θερμικός κύκλος, q = 1,12 kJ/mm, παχύ έλασμα
+  r = 4.8 mm   κορυφή 1474 °C στα 1.9 s   πάνω από 727: 7.7 s   t8/5: 6.0 s
+  r = 5.5 mm   κορυφή 1127 °C στα 2.5 s   πάνω από 727: 6.5 s   t8/5: 6.2 s
+  r = 6.3 mm   κορυφή  864 °C στα 3.2 s   πάνω από 727: 4.4 s   t8/5: 6.7 s
+  r = 7.0 mm   κορυφή  704 °C στα 4.0 s   πάνω από 727: 0.0 s   t8/5: δεν ορίζεται
+3. Ψυχρή έλαση 3,0 σε 1,2 mm, πλάτος 1000 mm, R = 250 mm
+  1: 3.00 σε 2.39 mm   kf = 364 MPa   F = 5.41 MN
+  2: 2.39 σε 1.90 mm   kf = 478 MPa   F = 6.34 MN
+  3: 1.90 σε 1.51 mm   kf = 533 MPa   F = 6.30 MN
+  4: 1.51 σε 1.20 mm   kf = 572 MPa   F = 6.04 MN
+4. Τροφοδότης H = 1,5 D για χυτό με M = 20 mm και V = 2920 cm3
+  D = 113 mm, M = 24.2 mm, V = 1700 cm3
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23,has3=!!window.THREE;
+const rows=(id,R)=>$(id).innerHTML=R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+
+/* SVG διάγραμμα: plot(id,{W,H,xr,yr,xl,yl,xt,yt,curves:[{d:[[x,y],..],c,w,dash}],pts:[[x,y,c,label]],lx,ly}) */
+function plot(id,o){const W=o.W||640,H=o.H||380,l=62,b=46,t=14,r=14,L=Math.log10,gx=x=>l+(W-l-r)*(o.lx?(L(x)-L(o.xr[0]))/(L(o.xr[1])-L(o.xr[0])):(x-o.xr[0])/(o.xr[1]-o.xr[0])),gy=y=>H-b-(H-b-t)*(o.ly?(L(y)-L(o.yr[0]))/(L(o.yr[1])-L(o.yr[0])):(y-o.yr[0])/(o.yr[1]-o.yr[0]));
+ let s=`<clipPath id="k${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath>`;for(const[v,q]of o.xt||[])s+=`<line class="gr" x1="${gx(v)}" x2="${gx(v)}" y1="${t}" y2="${H-b}"/><text x="${gx(v)}" y="${H-b+17}" text-anchor="middle">${q}</text>`;for(const[v,q]of o.yt||[])s+=`<line class="gr" y1="${gy(v)}" y2="${gy(v)}" x1="${l}" x2="${W-r}"/><text y="${gy(v)+4}" x="${l-6}" text-anchor="end">${q}</text>`;
+ s+=`<path class="ax" d="M${l} ${t}V${H-b}H${W-r}"/><text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl||''}</text><text transform="translate(14 ${(H-b+t)/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><g clip-path="url(#k${id})">`;
+ for(const c of o.curves||[])s+=`<polyline fill="${c.fill||'none'}" stroke="${c.c||'#1F6FD1'}" stroke-width="${c.w||2.5}" ${c.dash?'stroke-dasharray="6 5"':''} points="${c.d.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' ')}"/>`;s+='</g>';for(const[x,y,c,q]of o.pts||[])s+=`<circle cx="${gx(x)}" cy="${gy(y)}" r="5" fill="${c||'#E0312F'}"/>${q?`<text x="${gx(x)+8}" y="${gy(y)-8}">${q}</text>`:''}`;
+ const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.classList.add('plot');e.innerHTML=s}
+const VIEWS=[],SECS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2));
+// ---------- κοινά του κεφαλαίου
+const OPT=100; // ελάχιστη προθέρμανση της πρόκλησης, από εξαντλητική αναζήτηση στο πλέγμα των ρυθμιστικών
+const LAMB=24.1,RHOC=7.83e6,ALPHA=LAMB/RHOC,rng=(a,b,n=120)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n),tick=(a,n)=>a.map(v=>[v,f(v,n)]);
+const STEEL=[{C:.17,E:.419,T:.329},{C:.08,E:.3149,T:.2372}];
+const inv=(T0,n)=>1/(500-T0)**n-1/(800-T0)**n;
+const t3=(q,T0)=>(6700-5*T0)*q*inv(T0,1),t2=(q,T0,d)=>(4300-4.3*T0)*1e5*q*q/d/d*inv(T0,2);
+const hv=(s,t)=>{const L=Math.log10(t);return Math.max(350*s.E+101,Math.min(802*s.C+305,2019*(s.C*(1-.5*L)+.3*(s.E-s.C))+66*(1-.8*L)))};
+const rp=(q,T,T0)=>Math.sqrt(2*q*1e6/(Math.PI*Math.E*RHOC*(T-T0)))*1e3,cyc=(q,T0,r,t)=>T0+q*1e6/(2*Math.PI*LAMB*t)*Math.exp(-((r*1e-3)**2)/(4*ALPHA*t));
+const tpre=(s,d,H,q)=>697*s.T+160*Math.tanh(d/35)+62*H**.35+(53*s.T-32)*q-328;
+// ρυθμιστικά: [id, ετικέτα, από, έως, βήμα, αρχή, μορφή]
+function sliders(box,S,fn){const o={},h=document.createElement('div');h.innerHTML=S.map(([i,l,a,b,s,v])=>`<div class="sl"><label for="${i}">${l}</label><output id="${i}o" for="${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`).join('');$(box).prepend(h);
+ const up=()=>{for(const[i,,,,,,F]of S){o[i]=+$(i).value;$(i+'o').textContent=F(o[i])}};for(const[i]of S)$(i).oninput=()=>{up();fn(i)};up();return o}
+const press=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[k]===v));
+const deg=v=>f(v,0)+' °C',mm0=v=>f(v,0)+' mm',mm1=v=>f(v,1)+' mm',mm2=v=>f(v,2)+' mm',mm3=v=>f(v,3)+' mm';
+const say=(id,ok,t)=>{const e=$(id);e.className='msg '+(ok?'ok':'no');e.innerHTML=t};
+
+// ---------- 1. συγκόλληση
+{let mode=0;const c=$('wc'),x=c.getContext('2d');
+ const s=sliders('wctl',[['wV','Τάση V',18,36,1,28,v=>f(v,0)+' V'],['wI','Ρεύμα I',100,600,10,250,v=>f(v,0)+' A'],['wv','Ταχύτητα v',2,12,.5,5,v=>f(v,1)+' mm/s'],['wd','Πάχος d',5,50,1,25,mm0],['wT','Προθέρμανση T₀',5,250,5,20,deg],['wr0','Απόσταση σημείου r',3,14,.1,6.3,mm1]],draw);
+ function draw(){press('wm',mode);const st=STEEL[mode],q=.8*s.wV*s.wI/s.wv/1000,a=t3(q,s.wT),b=t2(q,s.wT,s.wd),t=Math.max(a,b),h=hv(st,t),R=[1500,1100,850,727].map(T=>rp(q,T,s.wT));
+  const W=c.width,H=c.height,k=Math.min(W/44,H/20);x.fillStyle='#ffffff';x.fillRect(0,0,W,H);const top=22,D=Math.min(s.wd*k,H-top);x.save();x.beginPath();x.rect(0,top,W,D);x.clip();x.fillStyle='#C5D2DC';x.fillRect(0,top,W,D);
+  [[R[3],'#6FA8D6'],[R[2],'#3FAE9C'],[R[1],'#F2A541'],[R[0],'#E0312F']].forEach(([r,q])=>{x.fillStyle=q;x.beginPath();x.arc(W/2,top,r*k,0,7);x.fill()});x.fillStyle='#173448';x.beginPath();x.arc(W/2+s.wr0*k*.8,top+s.wr0*k*.6,5,0,7);x.fill();x.restore();
+  x.strokeStyle='#173448';x.lineWidth=2;x.strokeRect(1,top,W-2,D);x.fillStyle='#173448';x.font='16px sans-serif';x.beginPath();x.moveTo(20,12);x.lineTo(20+5*k,12);x.stroke();x.fillText('5 mm',28+5*k,17);
+  const X=Math.max(12,t*3.2),r1=rp(q,1350,s.wT),ts=rng(X/400,X,400);const st5=[5,10,20,50,100].find(v=>X/v<=8)||200;
+  plot('wp',{xr:[0,X],yr:[0,1600],xl:'χρόνος (s)',yl:'T (°C)',xt:rng(0,Math.floor(X/st5)*st5,Math.floor(X/st5)).map(v=>[v,f(v,0)]),yt:tick([0,500,800,1200,1600],0),curves:[{d:[[0,800],[X,800]],c:'#7a8b95',w:1.4,dash:1},{d:[[0,500],[X,500]],c:'#7a8b95',w:1.4,dash:1},{d:ts.map(u=>[u,Math.min(1600,cyc(q,s.wT,r1,u))]),c:'#E0312F'},{d:ts.map(u=>[u,Math.min(1600,cyc(q,s.wT,s.wr0,u))])}]});
+  const Tp=s.wT+2*q*1e6/(Math.PI*Math.E*RHOC*(s.wr0*1e-3)**2);
+  rows('wr',[['Θερμική εισροή q<sub>w</sub>',f(q,2)+' kJ/mm'],['t<sub>8/5</sub> παχύ (3Δ)',f(a,1)+' s'],['t<sub>8/5</sub> λεπτό (2Δ)',f(b,1)+' s'],['Ισχύει',f(t,1)+' s, '+(a>=b?'παχύ':'λεπτό')],['Σκληρότητα ΘΕΖ',f(h,0)+' HV'],['Πλάτος ΘΕΖ',f(R[3]-R[0],1)+' mm'],['Κορυφή στο σημείο',Tp>1500?'πάνω από 1500 °C, τήγμα':f(Tp,0)+' °C']]);
+  if(b>a)say('wm',h<=350,(h<=350?'Η σκληρότητα είναι κάτω από 350 HV. ':'Σκληρότητα πάνω από 350 HV. ')+'Το έλασμα είναι λεπτό: η θερμότητα φεύγει μόνο πλάγια. Οι ζώνες της τομής είναι τότε πιο πλατιές απ’ ό,τι δείχνει το σχήμα.');
+  else if(h>350)say('wm',0,'Σκληρότητα πάνω από 350 HV: κίνδυνος ψυχρής ρωγμής. Δοκιμάστε μεγαλύτερη ενέργεια ή προθέρμανση.');else if(t>25)say('wm',0,'Πολύ αργή ψύξη. Η ζώνη δεν είναι σκληρή, αλλά οι κόκκοι μεγαλώνουν και η δυσθραυστότητα πέφτει.');else say('wm',1,'Αποδεκτή σκληρότητα και λογικός χρόνος ψύξης.')}
+ document.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{mode=+b.dataset.wm;draw()});draw()}
+
+// ---------- 2. τροφοδότης χυτού (μονάδα σκηνής: 100 mm)
+{const v=view('kc',-60,18,5.4);if(v){v.target.set(0,0,1.55);VIEWS.push(v)}const B=5/(1.2e6/104000)**2;
+ const s=sliders('kctl',[['ka','Ακμή ομφαλού',60,140,5,100,mm0],['kD','Διάμετρος τροφοδότη D',60,180,1,100,mm0],['kH','Ύψος τροφοδότη H',60,300,5,150,mm0]],draw);
+ const col=t=>{const u=Math.max(0,Math.min(1,t)),A=[0x1F,0x6F,0xD1],M=[0xF2,0xA5,0x41],Z=[0xE0,0x31,0x2F],[p,q,w]=u<.5?[A,M,u*2]:[M,Z,u*2-1];return p.reduce((n,c,i)=>n*256+Math.round(c+(q[i]-c)*w),0)};
+ function draw(){const a=s.ka,Vb=192e4,Sb=2*(48000+12000+6400)-a*a,Vc=a**3,Sc=5*a*a,Vr=Math.PI/4*s.kD**2*s.kH,Sr=Math.PI*s.kD*s.kH+Math.PI/4*s.kD**2,M=[Vb/Sb,Vc/Sc,Vr/Sr],t=M.map(m=>B*m*m),cr=M[0]>M[1]?0:1,need=.03*(Vb+Vc+Vr),feed=.14*Vr,ratio=M[2]/M[cr],y=(Vb+Vc)/(Vb+Vc+Vr);
+  plot('kp',{H:300,xr:[0,45],yr:[0,60],xl:'μέτρο χύτευσης (mm)',yl:'χρόνος (min)',xt:tick([0,10,20,30,40],0),yt:tick([0,15,30,45,60],0),curves:[{d:rng(0,40).map(m=>[m,B*m*m])}],pts:[[M[0],t[0],'#173448',''],[M[1],t[1],'#0E9594',''],[M[2],t[2],'#E0312F','']]});
+  rows('kr',[['Βάση: M, t',f(M[0],1)+' mm, '+f(t[0],1)+' min'],['Ομφαλός: M, t',f(M[1],1)+' mm, '+f(t[1],1)+' min'],['Τροφοδότης: M, t',f(M[2],1)+' mm, '+f(t[2],1)+' min'],['Λόγος μέτρων',f(ratio,2)+' (θέλουμε 1,20)'],['Τροφοδοσία',f(feed/1e3,0)+' από '+f(need/1e3,0)+' cm³'],['Απόδοση σε μέταλλο',f(100*y,0)+' %']]);
+  if(ratio<1)say('km',0,'Ο τροφοδότης στερεοποιείται πρώτος. Το κοίλωμα θα μείνει μέσα στο χυτό.');else if(ratio<1.2)say('km',0,'Ο τροφοδότης στερεοποιείται τελευταίος, αλλά χωρίς αρκετό περιθώριο.');else if(feed<need)say('km',0,'Ο χρόνος αρκεί, το τήγμα όχι. Μεγαλώστε τον όγκο.');else say('km',1,y>.6?'Σωστός τροφοδότης με καλή απόδοση.':'Σωστός τροφοδότης, αλλά ξοδεύει πολύ μέταλλο. Μπορείτε με λιγότερο;');
+  if(!v)return;const g=new THREE.Group(),mx=Math.max(...t),mn=Math.min(...t),cc=i=>mat(col(mx>mn?(t[i]-mn)/(mx-mn):1)),bx=(w,d,h,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),m);o.position.set(0,0,z);g.add(o)},cy=(r,h,z,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48),m);o.rotation.x=Math.PI/2;o.position.set(0,0,z);g.add(o)};
+  const e=a/100,D=s.kD/100,H=s.kH/100;bx(3,1.6,.4,.2,cc(0));bx(e,e,e,.4+e/2,cc(1));cy(Math.min(D,e)*.32,.2,.5+e,cc(1));cy(D/2,H,.6+e+H/2,cc(2));
+  v.set(g,[['βάση',[2.3,-.7,.1]],['ομφαλός',[e/2+.75,-e/2+.3,.4+e/2]],['τροφοδότης',[D/2+.6,.3,.6+e+H*.6]]])}
+ draw()}
+
+// ---------- 3. έλαση
+{const s=sliders('rctl',[['rh0','Αρχικό πάχος',2,6,.1,3,mm1],['rh1','Τελικό πάχος',.4,1.9,.1,1.2,mm1],['rn','Περάσματα',1,8,1,4,v=>f(v,0)],['rR','Ακτίνα κυλίνδρου R',50,400,10,250,mm0],['rmu','Τριβή μ',.03,.2,.01,.1,v=>f(v,2)]],draw);
+ function draw(){let h=s.rh0,p=0;const P=[],n=.21,K=600;for(let i=1;i<=s.rn;i++){const h1=s.rh0*(s.rh1/s.rh0)**(i/s.rn),p1=Math.log(s.rh0/h1),k=K*(p1**(1+n)-p**(1+n))/(1+n)/(p1-p),dh=h-h1;P.push({h,h1,p:p1,F:1.2*k*1000*Math.sqrt(s.rR*dh)/1e6,ok:dh<=s.rmu**2*s.rR});h=h1;p=p1}
+  const xm=Math.max(1,Math.ceil(p*2)/2),Fm=Math.max(...P.map(q=>q.F)),bad=P.findIndex(q=>!q.ok);
+  plot('rp',{H:320,xr:[0,xm],yr:[0,800],xl:'λογαριθμική παραμόρφωση φ',yl:'τάση ροής (MPa)',xt:tick(rng(0,xm,xm*2),1),yt:tick([0,200,400,600,800],0),curves:[{d:rng(0,xm,300).map(q=>[q,K*q**n])}],pts:P.map(q=>[q.p,K*q.p**n])});
+  const ym=Math.ceil(Fm*1.25/2)*2;plot('rf',{H:280,xr:[0,s.rn+1],yr:[0,ym],xl:'πέρασμα',yl:'δύναμη (MN)',xt:P.map((q,i)=>[i+1,String(i+1)]),yt:tick([0,ym/2,ym],0),curves:P.map((q,i)=>({d:[[i+.72,0],[i+.72,q.F],[i+1.28,q.F],[i+1.28,0]],c:q.ok?'#1F6FD1':'#E0312F',fill:q.ok?'#1F6FD155':'#E0312F55',w:2}))});
+  rows('rr',[['Συνολική φ',f(p,3)],['Συνολικό CW',f(100*(1-Math.exp(-p)),1)+' %'],['Τάση ροής στο τέλος',f(K*p**n,0)+' MPa'],['Μεγαλύτερη δύναμη',f(Fm,2)+' MN'],['Δh<sub>max</sub> = μ²R',f(s.rmu**2*s.rR,2)+' mm'],['Πάχη',P.map(q=>f(q.h1,2)).join(' · ')+' mm']]);
+  if(bad>=0)say('rm',0,`Στο πέρασμα ${bad+1} η μείωση ξεπερνά το μ²R. Οι κύλινδροι γλιστρούν. Θέλει περισσότερα περάσματα, μεγαλύτερο κύλινδρο ή περισσότερη τριβή.`);else say('rm',1,'Όλα τα περάσματα γίνονται. Μικρύνετε την ακτίνα: η δύναμη πέφτει, αλλά το όριο της τριβής πλησιάζει.')}
+ draw()}
+
+// ---------- 4. τήξη στρώσης σκόνης
+{const c=$('sc'),x=c.getContext('2d');const s=sliders('sctl',[['sP','Ισχύς P',100,500,10,280,v=>f(v,0)+' W'],['sv','Ταχύτητα v',400,2500,50,1200,v=>f(v,0)+' mm/s'],['sh','Απόσταση γραμμών h<sub>s</sub>',.04,.24,.005,.14,mm3],['st','Πάχος στρώσης t<sub>s</sub>',.02,.1,.005,.03,mm3],['sW','Πλάτος λουτρού W',.08,.3,.005,.2,mm3],['sD','Βάθος λουτρού D',.03,.2,.005,.1,mm3]],draw);
+ function draw(){const W=c.width,H=c.height,k=W/.8;x.fillStyle='#173448';x.fillRect(0,0,W,H);const n=Math.ceil(H/k/s.st)+1;for(let j=n;j>=0;j--)for(let i=-1;i*s.sh<=.95;i++){x.fillStyle=j%2?'#B4D0E7':'#CFE0EE';x.beginPath();x.ellipse(i*s.sh*k+20,j*s.st*k,s.sW*k/2,s.sD*k,0,0,Math.PI);x.closePath();x.fill();x.strokeStyle='#5D7486';x.lineWidth=1;x.stroke()}
+  const cr=(s.sh/s.sW)**2+(s.st/s.sD)**2,Ev=s.sP/(s.sv*s.sh*s.st),r=s.sv*s.sh*s.st*3.6,z=s.sh<s.sW?s.sD*Math.sqrt(1-(s.sh/s.sW)**2):0,hm=s.st<s.sD?s.sW*Math.sqrt(1-(s.st/s.sD)**2):0;
+  rows('sr',[['Πυκνότητα ενέργειας E<sub>v</sub>',f(Ev,1)+' J/mm³'],['Ρυθμός κατασκευής',f(r,1)+' cm³/h'],['(h<sub>s</sub>/W)² + (t<sub>s</sub>/D)²',f(cr,2)],['Τα λουτρά τέμνονται σε βάθος',f(z*1000,0)+' μm'],['Μέγιστη h<sub>s</sub>',f(hm,3)+' mm'],['50 cm³ σάρωση',f(50/r,1)+' h']]);
+  if(cr>1)say('sm',0,'Μένουν άτηκτα κενά σε κάθε γραμμή. Πλησιάστε τις γραμμές ή λεπτύνετε τη στρώση.');else if(cr<.35)say('sm',1,'Πυκνό, αλλά κάθε σημείο λιώνει πολλές φορές. Υπάρχει περιθώριο για ταχύτερη κατασκευή.');else say('sm',1,'Πυκνό κομμάτι. Στην πράξη κρατάμε περιθώριο, γιατί το λουτρό δεν είναι πάντα ίδιο.')}
+ draw()}
+
+// ---------- 5. πρόκληση
+{let best=0;const st=STEEL[0],s=sliders('qctl',[['qI','Ρεύμα I',120,320,10,200,v=>f(v,0)+' A'],['qv','Ταχύτητα v',3,10,.5,6,v=>f(v,1)+' mm/s'],['qT','Προθέρμανση T₀',20,200,5,20,deg]],draw);
+ const res=()=>{const q=.8*28*s.qI/s.qv/1000,t=Math.max(t3(q,s.qT),t2(q,s.qT,30));return{q,t,h:hv(st,t),w:rp(q,727,s.qT)-rp(q,1500,s.qT),n:tpre(st,30,5,q)}};
+ function draw(){const r=res();plot('qp',{lx:1,xr:[1,60],yr:[200,480],xl:'t₈/₅ (s)',yl:'HV',xt:tick([1,3,10,30],0),yt:tick([200,300,400],0),curves:[{d:rng(0,Math.log10(60)).map(e=>[10**e,hv(st,10**e)])},{d:[[1,350],[60,350]],c:'#7a8b95',w:1.5,dash:1}],pts:[[r.t,r.h]]})}
+ $('qgo').onclick=()=>{const r=res(),E=[];if(r.h>350)E.push(`Η σκληρότητα είναι ${f(r.h,0)} HV.`);if(r.w>2.8)E.push(`Η ΘΕΖ έχει πλάτος ${f(r.w,2)} mm.`);if(s.qT<r.n)E.push(`Ο τύπος του CET ζητά ${f(r.n,0)} °C.`);
+  if(E.length)say('qm',0,'<b>Όχι ακόμη.</b> '+E.join(' '));else{if(!best||s.qT<best)best=s.qT;say('qm',1,`<b>Σωστό.</b> Δεκτή ραφή με προθέρμανση ${f(s.qT,0)} °C. `+(s.qT<=OPT?'Χαμηλότερα δεν γίνεται με αυτά τα ρυθμιστικά.':'Υπάρχει και χαμηλότερη.'))}
+  rows('qr',[['q<sub>w</sub>',f(r.q,2)+' kJ/mm'],['t<sub>8/5</sub>',f(r.t,1)+' s'],['Σκληρότητα',f(r.h,0)+' HV'],['Πλάτος ΘΕΖ',f(r.w,2)+' mm'],['Απαίτηση CET',f(r.n,0)+' °C'],['Καλύτερη δική σας',best?f(best,0)+' °C':'–']])};
+ draw()}
+for(const o of VIEWS)o.draw();
+
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+them();
+function route(){const h=location.hash.slice(1),s=SECS.includes(h)?h:SECS[0];for(const x of SECS)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');a.closest('nav').scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});for(const v of VIEWS)v&&v.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script></body></html>

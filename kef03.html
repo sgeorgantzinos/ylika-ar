@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Κρυσταλλική δομή: ψηφιακό εργαστήριο</title>
+<meta name="description" content="Ψηφιακό εργαστήριο για την κρυσταλλική δομή των μετάλλων. Ο φοιτητής γυρίζει τις κυψελίδες FCC, BCC και HCP, σχεδιάζει επίπεδα και διευθύνσεις Miller, παίζει ένα παιχνίδι δεικτών, τρέχει κώδικα Python και λύνει θέματα εξετάσεων βήμα βήμα.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#173448;--teal:light-dark(#098A8A,#35b8b4);--bg:light-dark(#F0F5F7,#0f202c);--card:light-dark(#fff,#182f3e);--ink:light-dark(#173448,#e4eef3);--mut:light-dark(#52666f,#a3b7c2);--line:light-dark(#b9cad4,#36505f);--red:light-dark(#C62828,#ff8a80);--stage:light-dark(#e3ecf1,#c9d7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}header>*{max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.15;margin:0 auto 4px}header p{margin:0 auto;max-width:1100px;color:#c9dbe5}
+nav{position:sticky;top:0;z-index:5;background:var(--teal);overflow-x:auto}nav div{display:flex;max-width:1100px;margin:auto;padding:0 8px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 13px;border-bottom:4px solid transparent}nav a[aria-current=page]{background:var(--navy);border-color:#F2A541}
+:root[data-theme=dark] nav a:not([aria-current]){color:#0f202c}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px}h3{font-size:17px;margin:20px 0 6px;color:var(--teal)}p{margin:0 0 12px;max-width:68ch}.m{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:min(62vh,480px);touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font:600 15px "Noto Sans",sans-serif;color:#173448;pointer-events:none;transform:translate(-50%,-50%)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#3e5563;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--teal)}button.go{background:light-dark(#087878,#35b8b4);color:light-dark(#fff,#0f202c);border:0}
+:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 4px}input[type=range]{width:100%;height:32px;accent-color:#098A8A}
+select,input[type=number]{font:16px "Noto Sans",sans-serif;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.chk{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:#098A8A}
+dl{margin:0;background:var(--card);border-radius:10px;padding:4px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right}
+.msg{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;min-height:48px}.ok{color:light-dark(#1f7a35,#7fd694)}.no{color:var(--red)}
+textarea,pre{width:100%;font:13.5px/1.5 "Noto Sans Mono",monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}textarea{height:52vh;resize:vertical;white-space:pre;overflow:auto}pre{overflow-x:auto;min-height:3em}
+#c3{height:min(66vh,560px)}
+.step{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 10px}.step h4{margin:0 0 6px;font-size:16px;color:light-dark(#2E7D32,#7fd694)}.step *{max-width:100%}.step .eq,.step table{overflow-x:auto;display:block}.ov{text-decoration:overline}
+</style></head><body>
+<header><h1>Κρυσταλλική δομή: ψηφιακό εργαστήριο</h1><p>Επιστήμη και Τεχνολογία των Υλικών, Κεφάλαιο 3 · <a href="./" style="color:inherit">Όλα τα εργαστήρια</a></p></header>
+<nav aria-label="Εργαστήρια"><div><a href="#kypselida">Κυψελίδα</a><a href="#miller">Δείκτες Miller</a><a href="#kodikas">Κώδικας</a><a href="#ar">Μοντέλα 3Δ και AR</a><a href="#themata">Θέματα εξετάσεων</a></div></nav>
+<main>
+<section id="s-kypselida"><h2>Η κυψελίδα στα χέρια σας</h2><p>Διαλέξτε μέταλλο, μεγαλώστε τα άτομα μέχρι να ακουμπήσουν και δείτε πώς η δομή δίνει την πυκνότητα.</p>
+<div class="two"><div><div class="stage"><canvas id="c1" aria-label="Τρισδιάστατη κυψελίδα"></canvas><span class="hint">Σύρετε για περιστροφή</span></div></div>
+<div><div class="seg" id="sseg"></div><label for="met">Μέταλλο</label><select id="met"></select><p></p>
+<label for="rr">Μέγεθος ατόμων: <span id="rv"></span></label><input type="range" id="rr" min="25" max="100" value="38">
+<label class="chk"><input type="checkbox" id="cut">Κόψτε στις έδρες της κυψελίδας</label>
+<label for="rep">Επανάληψη: <span id="nv"></span></label><input type="range" id="rep" min="1" max="3" value="1"><dl id="o1"></dl></div></div>
+<p class="m" id="n1" style="margin-top:12px"></p></section>
+<section id="s-miller"><h2>Σχεδιάστε επίπεδα και διευθύνσεις</h2>
+<div class="seg" id="mseg"><button data-m="0" aria-pressed="true">Σχεδίαση</button><button data-m="1" aria-pressed="false">Παιχνίδι: βρείτε τους δείκτες</button></div>
+<div class="two"><div class="stage"><canvas id="c2" aria-label="Κύβος με επίπεδο και διεύθυνση"></canvas><span class="hint">Σύρετε για περιστροφή</span></div>
+<div><div id="draw"><label>Επίπεδο (h k l)</label><div class="three"><input type="number" id="h" min="-4" max="4" value="1" aria-label="h"><input type="number" id="k" min="-4" max="4" value="1" aria-label="k"><input type="number" id="l" min="-4" max="4" value="1" aria-label="l"></div>
+<label>Διεύθυνση [u v w]</label><div class="three"><input type="number" id="u" min="-4" max="4" value="1" aria-label="u"><input type="number" id="v" min="-4" max="4" value="-1" aria-label="v"><input type="number" id="w" min="-4" max="4" value="0" aria-label="w"></div>
+<label for="mm">Μέταλλο για τις πυκνότητες</label><select id="mm"></select><label class="chk"><input type="checkbox" id="at" checked>Άτομα πάνω στο επίπεδο</label><dl id="o2"></dl><div class="msg" id="x2"></div></div>
+<div id="game" hidden><p id="gq"></p><div class="three"><input type="number" id="g1" aria-label="πρώτος δείκτης"><input type="number" id="g2" aria-label="δεύτερος δείκτης"><input type="number" id="g3" aria-label="τρίτος δείκτης"></div>
+<div class="seg"><button class="go" id="gc">Έλεγχος</button><button id="gs">Δείξτε τη λύση</button><button id="gn">Επόμενο</button></div><div class="msg" id="gm" aria-live="polite"></div><p class="m" id="gsc"></p></div></div></div></section>
+<section id="s-kodikas"><h2>Ο κώδικας του κεφαλαίου</h2><p>Αλλάξτε ό,τι θέλετε και πατήστε «Εκτέλεση». Τρέχει μέσα στον browser με το Brython, που διαθέτει τη βασική Python και το math, χωρίς numpy.</p>
+<textarea id="src" spellcheck="false" aria-label="Κώδικας Python"></textarea><div class="seg"><button class="go" id="run">Εκτέλεση</button><button id="rst">Αρχικός κώδικας</button></div><h3>Έξοδος</h3><pre id="out" aria-live="polite"></pre></section>
+<section id="s-ar"><h2>Οι κυψελίδες σε τρεις διαστάσεις</h2><div class="seg" id="aseg"></div><div class="stage"><canvas id="c3" aria-label="Μοντέλο κυψελίδας"></canvas><span class="hint">Σύρετε για περιστροφή</span></div>
+<p style="margin-top:12px"><a href="ar.html" style="color:var(--teal);font-weight:700">Τοποθετήστε την κυψελίδα στο θρανίο με επαυξημένη πραγματικότητα (AR)</a>. Ανοίγει από κινητό ή tablet.</p></section>
+<section id="s-themata"><h2>Θέματα εξετάσεων, βήμα βήμα</h2><p>Δοκιμάστε πρώτα μόνοι σας κάθε βήμα και μετά αποκαλύψτε το.</p><div class="seg" id="tseg"></div><div id="tb"></div></section>
+</main>
+<script type="application/json" id="themata">[{"titlos": "Θέμα 3.Θ1: πτερύγιο από νικέλιο (60 λεπτά)", "ekfonisi": "Μονοκρύσταλλος νικελίου: FCC, a = 0,3524 nm, A = 58,69 g/mol, άξονας [001]. Ζητούνται: (α) R και APF, (β) θεωρητική πυκνότητα και απόκλιση από 8,90 g/cm³, (γ) αν η [1<span style=\"text-decoration:overline\">1</span>0] βρίσκεται στο (111) και η γωνία του άξονα με την κάθετη του (111), (δ) PD και d του (111), (ε) παραμόρφωση για σ = 200 MPa κατά [001] και κατά [111]. Δίνονται S₁₁ = 0,73, S₁₂ = −0,27, S₄₄ = 0,80 σε 10⁻¹¹ Pa⁻¹.", "vimata": [{"titlos": "(α) Ακτίνα και πλήρωση", "html": "Επαφή στη διαγώνιο της έδρας: √2·a = 4R, άρα R = √2·0,3524/4 = <b>0,1246 nm</b>. Με n = 4 και V<sub>C</sub> = 0,3524³ = 0,04376 nm³ βρίσκουμε APF = 4·(4/3)π·0,1246³/0,04376 = <b>0,74</b>."}, {"titlos": "(β) Πυκνότητα", "html": "V<sub>C</sub> = 4,376·10⁻²³ cm³. ρ = nA/(V<sub>C</sub>N<sub>A</sub>) = 4·58,69/(4,376·10⁻²³·6,022·10²³) = <b>8,91 g/cm³</b>. Απόκλιση +0,1%."}, {"titlos": "(γ) Επίπεδο και γωνία", "html": "hu + kv + lw = 1·1 + 1·(−1) + 1·0 = 0, άρα η [1<span style=\"text-decoration:overline\">1</span>0] <b>βρίσκεται μέσα</b> στο (111). Η κάθετη του (111) είναι η [111]: cosθ = 1/√3, άρα θ = <b>54,7°</b>."}, {"titlos": "(δ) Επίπεδη πυκνότητα", "html": "Στο τρίγωνο πλευράς √2·a ανήκουν 2 άτομα σε εμβαδόν (√3/2)a² = 0,1075 nm². PD = 2/0,1075 = <b>18,6 nm⁻²</b> και d = 0,3524/√3 = <b>0,2035 nm</b>."}, {"titlos": "(ε) Παραμόρφωση", "html": "E<sub>001</sub> = 1/S₁₁ = 137 GPa. Για [111]: 1/E = [0,73 − (2/3)(0,73 + 0,27 − 0,40)]·10⁻¹¹ = 0,33·10⁻¹¹, άρα E<sub>111</sub> = 303 GPa. Παραμορφώσεις <b>0,146%</b> και <b>0,066%</b>."}, {"titlos": "Έλεγχος", "html": "PD/d = 18,6/0,2035 = 91,4 άτομα ανά nm³. Από την κυψελίδα 4/0,04376 = 91,4. Συμφωνούν."}]}, {"titlos": "Θέμα 3.Θ2: μετασχηματισμός του τιτανίου (45 λεπτά)", "ekfonisi": "Τιτάνιο, A = 47,87 g/mol. Στους 20 °C: HCP με a = 0,2951 και c = 0,4684 nm. Στους 900 °C: BCC με a = 0,3307 nm. Ζητούνται: (α) ρ στους 20 °C, (β) c/a και πλησιέστεροι γείτονες, (γ) μεταβολή όγκου κατά το μοντέλο σκληρών σφαιρών, (δ) πραγματική μεταβολή ανά άτομο, (ε) πόση οφείλεται στον μετασχηματισμό, με μέσο συντελεστή διαστολής 9,5·10⁻⁶/°C.", "vimata": [{"titlos": "(α) Πυκνότητα", "html": "V<sub>C</sub> = (3√3/2)·0,2951²·0,4684 = 0,1060 nm³ με n = 6. ρ = 6·47,87/(1,060·10⁻²²·6,022·10²³) = <b>4,50 g/cm³</b>."}, {"titlos": "(β) Γείτονες", "html": "c/a = <b>1,587</b>. Στη βάση απέχουν 0,2951 nm. Ανάμεσα στα στρώματα √(a²/3 + c²/4) = <b>0,2896 nm</b>, άρα αυτοί είναι οι πλησιέστεροι."}, {"titlos": "(γ) Σκληρές σφαίρες", "html": "Ο όγκος ανά άτομο είναι αντίστροφα ανάλογος του APF: 0,740/0,680 − 1 = <b>+8,9%</b> (με μη στρογγυλεμένες τιμές)."}, {"titlos": "(δ) Πραγματική μεταβολή", "html": "Όγκος ανά άτομο: HCP 0,10598/6 = 0,01766 nm³, BCC 0,3307³/2 = 0,01808 nm³. Μεταβολή <b>+2,4%</b>."}, {"titlos": "(ε) Διαχωρισμός", "html": "Θερμική διαστολή σε όγκο: 3·9,5·10⁻⁶·880 = 2,5%. Απομένει 1,0238/1,0251 − 1 ≈ <b>−0,1%</b>. Η αλλαγή δομής αφήνει τον όγκο σχεδόν ίδιο."}, {"titlos": "Έλεγχος", "html": "Ακτίνα στη BCC: √3·0,3307/4 = 0,1432 nm. Στην HCP ήταν 0,1448 nm. Μίκρυνε, γιατί οι γείτονες έγιναν 8 αντί για 12. Γι' αυτό το μοντέλο του (γ) υπερεκτιμά τη μεταβολή."}]}]</script>
+<script type="text/plain" id="py"># Κεφ. 3: από την κυψελίδα στην πυκνότητα
+from math import sqrt, pi
+
+NA = 6.022e23                                   # άτομα/mol
+
+def kypselida(domi, a, c=0):
+    """Βήματα 2 έως 4: άτομα n, ακτίνα R (nm), όγκος V (nm3)."""
+    if domi == "FCC":
+        return 4, sqrt(2)*a/4, a**3
+    if domi == "BCC":
+        return 2, sqrt(3)*a/4, a**3
+    d = min(a, sqrt(a*a/3 + c*c/4))             # HCP: κοντινότερος γείτονας
+    return 6, d/2, 3*sqrt(3)/2*a*a*c
+
+def ypologismos(domi, A, a, c=0):
+    """Βήμα 5: συντελεστής APF και πυκνότητα (g/cm3)."""
+    n, R, V = kypselida(domi, a, c)
+    APF = n*4/3*pi*R**3 / V
+    rho = n*A / (V*1e-21*NA)                    # 1 nm3 = 1e-21 cm3
+    return n, R, APF, rho
+
+# όνομα, δομή, A (g/mol), a, c (nm), μετρημένη ρ (g/cm3)
+metalla = [("Al", "FCC", 26.98, .4050, 0, 2.70),
+           ("Cu", "FCC", 63.55, .3615, 0, 8.96),
+           ("Fe", "BCC", 55.85, .2866, 0, 7.87),
+           ("W",  "BCC", 183.84, .3165, 0, 19.3),
+           ("Mg", "HCP", 24.31, .3209, .5211, 1.74),
+           ("Ti", "HCP", 47.87, .2951, .4684, 4.51),
+           ("Zn", "HCP", 65.38, .2665, .4947, 7.13)]
+
+print("     n   R (nm)   APF    ρ_θ     ρ_μ   διαφορά")
+for m, domi, A, a, c, rm in metalla:
+    n, R, APF, rho = ypologismos(domi, A, a, c)
+    # Βήμα 6: έλεγχος με τη μετρημένη τιμή
+    print(f"{m:3s} {n:2d}  {R:.4f}  {APF:.3f}  {rho:6.2f}  {rm:6.2f}  {100*(rho/rm-1):+5.1f} %")
+</script>
+<script type="text/plain" id="pyout">     n   R (nm)   APF    ρ_θ     ρ_μ   διαφορά
+Al   4  0.1432  0.740    2.70    2.70   -0.1 %
+Cu   4  0.1278  0.740    8.94    8.96   -0.3 %
+Fe   2  0.1241  0.680    7.88    7.87   +0.1 %
+W    2  0.1370  0.680   19.26   19.30   -0.2 %
+Mg   6  0.1599  0.736    1.74    1.74   -0.2 %
+Ti   6  0.1448  0.720    4.50    4.51   -0.2 %
+Zn   6  0.1333  0.651    7.14    7.13   +0.1 %
+</script>
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n).replace('.',','),NA=6.022e23;
+const M={Al:['Αλουμίνιο','FCC',.4050,0,26.98,2.70],Cu:['Χαλκός','FCC',.3615,0,63.55,8.96],Ni:['Νικέλιο','FCC',.3524,0,58.69,8.90],Ag:['Άργυρος','FCC',.4086,0,107.87,10.49],Au:['Χρυσός','FCC',.4078,0,196.97,19.3],Pb:['Μόλυβδος','FCC',.4950,0,207.2,11.34],Pt:['Λευκόχρυσος','FCC',.3924,0,195.08,21.45],
+Fe:['Σίδηρος α','BCC',.2866,0,55.85,7.87],Cr:['Χρώμιο','BCC',.2885,0,52.00,7.19],W:['Βολφράμιο','BCC',.3165,0,183.84,19.3],Mo:['Μολυβδαίνιο','BCC',.3147,0,95.95,10.22],V:['Βανάδιο','BCC',.3024,0,50.94,6.11],Ta:['Ταντάλιο','BCC',.3303,0,180.95,16.65],
+Mg:['Μαγνήσιο','HCP',.3209,.5211,24.31,1.74],Ti:['Τιτάνιο α','HCP',.2951,.4684,47.87,4.51],Zn:['Ψευδάργυρος','HCP',.2665,.4947,65.38,7.13],Co:['Κοβάλτιο','HCP',.2507,.4069,58.93,8.9],Zr:['Ζιρκόνιο','HCP',.3232,.5147,91.22,6.51]};
+const B={SC:[[0,0,0]],FCC:[[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]],BCC:[[0,0,0],[.5,.5,.5]]},COL={SC:0x9aa9b5,FCC:0x6fa8d6,BCC:0xe07a4f,HCP:0x3fae9c};
+const has3=!!window.THREE;
+// ---------- σκηνή: z προς τα πάνω, περιστροφή με σύρσιμο, σχεδίαση μόνο όταν αλλάζει κάτι
+function view(id,az,el,size){const c=$(id),box=c.parentElement;if(!has3){box.innerHTML='<p style="padding:20px;color:#173448">Τα τρισδιάστατα γραφικά δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.</p>';return null}
+ let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){box.innerHTML='<p style="padding:20px;color:#173448">Η συσκευή δεν υποστηρίζει τρισδιάστατα γραφικά (WebGL).</p>';return null}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;const s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-60,60);cam.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8899a5,.85));const d=new THREE.DirectionalLight(0xffffff,.6);s.add(d);let g=new THREE.Group(),q=0;s.add(g);
+ const o={az,el,size,target:new THREE.Vector3(.5,.5,.5),labels:[],
+  set(ng,lab=[]){g.traverse(x=>{x.geometry&&!x.geometry.keep&&x.geometry.dispose()});s.remove(g);g=ng;s.add(g);box.querySelectorAll('.lab').forEach(e=>e.remove());o.labels=lab.map(([t,p,col])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;if(col)e.style.color=col;box.append(e);return[e,new THREE.Vector3(...p)]});o.draw()},
+  draw(){if(!q)q=requestAnimationFrame(()=>{q=0;const W=c.clientWidth,H=c.clientHeight;if(!W)return;r.setSize(W,H,false);const k=o.size/Math.min(W,H)/2;cam.left=-W*k;cam.right=W*k;cam.top=H*k;cam.bottom=-H*k;cam.updateProjectionMatrix();
+   const a=o.az*Math.PI/180,b=o.el*Math.PI/180,v=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b));cam.position.copy(o.target).addScaledVector(v,20);cam.lookAt(o.target);d.position.copy(o.target).addScaledVector(v,10).add(new THREE.Vector3(2,-3,8));d.target.position.copy(o.target);d.target.updateMatrixWorld();cam.updateMatrixWorld();
+   r.render(s,cam);for(const[e,p]of o.labels){const u=p.clone().project(cam);e.style.left=(u.x+1)/2*W+'px';e.style.top=(1-u.y)/2*H+'px'}})}};
+ let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;o.az-=(e.clientX-p[0])*.5;o.el=Math.max(-85,Math.min(85,o.el+(e.clientY-p[1])*.5));p=[e.clientX,e.clientY];o.draw()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>p=null);
+ c.tabIndex=0;c.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(m){e.preventDefault();o.az+=m[0];o.el=Math.max(-85,Math.min(85,o.el+m[1]));o.draw()}});
+ const ro=new ResizeObserver(()=>o.draw());ro.observe(c);return o}
+const V=(...a)=>new THREE.Vector3(...a);let SG,CG;if(has3){SG=new THREE.SphereGeometry(1,40,24);SG.keep=1;CG=new THREE.CylinderGeometry(1,1,1,10);CG.keep=1}
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.45,...o});
+function rod(g,a,b,r,m){const x=new THREE.Mesh(CG,m),d=b.clone().sub(a);x.scale.set(r,d.length(),r);x.position.copy(a).addScaledVector(d,.5);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(x)}
+function arrow(g,a,b,r,m){const d=b.clone().sub(a),L=d.length(),n=d.normalize(),t=b.clone().addScaledVector(n,-r*7);rod(g,a,t,r,m);const h=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,18),m);h.position.copy(b).addScaledVector(n,-r*3.5);h.quaternion.setFromUnitVectors(V(0,1,0),n);g.add(h)}
+function ball(g,p,r,m){const x=new THREE.Mesh(SG,m);x.scale.setScalar(r);x.position.copy(p);g.add(x)}
+const CV=[0,1].flatMap(x=>[0,1].flatMap(y=>[0,1].map(z=>[x,y,z]))),CE=[];for(const a of CV)for(const b of CV)if(a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0)===1&&a.join()<b.join())CE.push([a,b]);
+function atoms(b,n){const o=new Map();for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)for(let k=0;k<=n;k++)for(const q of b){const p=[i+q[0],j+q[1],k+q[2]];if(p.every(x=>x<=n))o.set(p.join(),p)}return[...o.values()]}
+// ---------- 1. κυψελίδα
+let S='FCC';const v1=view('c1',18,20,2.1);
+$('sseg').innerHTML=['FCC','BCC','HCP','SC'].map(s=>`<button data-s="${s}">${s}</button>`).join('');
+function mets(){const L=Object.entries(M).filter(e=>e[1][1]===S);$('met').innerHTML=L.map(([k,m])=>`<option value="${k}">${m[0]} (${k})</option>`).join('')||'<option value="">κανένα συνηθισμένο μέταλλο</option>'}
+function drawCell(v1,S,ca,R,n,fr,cut){const r=R*fr*.999;const g=new THREE.Group();let P=[],pl=[],E=[];
+  if(S==='HCP'){const hx=i=>V(Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3),0);for(let k=0;k<=n;k++){P.push(V(0,0,k*ca));for(let i=0;i<6;i++){P.push(hx(i).setZ(k*ca));E.push([hx(i).setZ(k*ca),hx(i+1).setZ(k*ca)]);if(k<n)E.push([hx(i).setZ(k*ca),hx(i).setZ(k*ca+ca)])}if(k<n)for(const t of[30,150,270])P.push(V(Math.cos(t*Math.PI/180)/Math.sqrt(3),Math.sin(t*Math.PI/180)/Math.sqrt(3),(k+.5)*ca))}
+   for(let i=0;i<6;i++){const a=(i+.5)*Math.PI/3;pl.push(new THREE.Plane(V(-Math.cos(a),-Math.sin(a),0),Math.sqrt(3)/2))}pl.push(new THREE.Plane(V(0,0,1),0),new THREE.Plane(V(0,0,-1),n*ca));v1.target.set(0,0,n*ca/2);v1.size=Math.max(3.1,n*ca+1.4)}
+  else{P=atoms(B[S],n).map(p=>V(...p));for(const[a,b]of CE)for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)E.push([V(a[0]+i,a[1]+j,a[2]+k),V(b[0]+i,b[1]+j,b[2]+k)]);
+   for(const u of[[1,0,0],[0,1,0],[0,0,1]]){pl.push(new THREE.Plane(V(...u),0),new THREE.Plane(V(...u).negate(),n))}v1.target.set(n/2,n/2,n/2);v1.size=n*1.75+(cut?0:.65)}
+  const c=COL[S],bm=mat(c,cut?{clippingPlanes:pl}:{}),cap=pl.map((_,i)=>mat(new THREE.Color(c).offsetHSL(0,0,.08),{side:THREE.DoubleSide,clippingPlanes:pl.filter((_,j)=>j!==i)}));
+  for(const p of P){ball(g,p,r,bm);if(cut)pl.forEach((q,i)=>{const d=q.distanceToPoint(p);if(Math.abs(d)<r-1e-4){const D=new THREE.Mesh(new THREE.CircleGeometry(Math.sqrt(r*r-d*d),40),cap[i]);D.position.copy(p).addScaledVector(q.normal,-d+.0008);D.quaternion.setFromUnitVectors(V(0,0,1),q.normal);g.add(D)}})}
+  const em=mat(0x1b2f4a);for(const[a,b]of E)rod(g,a,b,.008*Math.sqrt(n),em);v1.set(g)}
+function cell(){const n=+$('rep').value,fr=$('rr').value/100,cut=$('cut').checked,m=M[$('met').value];document.querySelectorAll('#sseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S));
+ const ca=S==='HCP'?m[3]/m[2]:1,R=S==='SC'?.5:S==='FCC'?Math.SQRT2/4:S==='BCC'?Math.sqrt(3)/4:Math.min(1,Math.sqrt(1/3+ca*ca/4))/2;
+ $('rv').textContent=fr===1?'σε επαφή':Math.round(fr*100)+' % της ακτίνας επαφής';$('nv').textContent=n===1?'μία κυψελίδα':`${n} × ${n} × ${n}`;if(S==='HCP')$('nv').textContent=n===1?'ένα πρίσμα':`${n} πρίσματα καθ’ ύψος`;
+ if(v1)drawCell(v1,S,ca,R,n,fr,cut);
+ const nn={SC:1,FCC:4,BCC:2,HCP:2}[S],CN={SC:6,FCC:12,BCC:8,HCP:12}[S],VC=S==='HCP'?Math.sqrt(3)/2*ca:1,APF=nn*4/3*Math.PI*R**3/VC,rows=[['Άτομα ανά κυψελίδα n',nn],['Αριθμός συναρμογής CN',CN],['Συντελεστής πλήρωσης APF',f(APF,2)]];
+ if(m){const vc=VC*(m[2]*1e-7)**3,rt=nn*m[4]/(vc*NA);rows.push(['Παράμετροι',S==='HCP'?`a = ${f(m[2],4)}, c = ${f(m[3],4)} nm`:`a = ${f(m[2],4)} nm`]);if(S==='HCP')rows.push(['Λόγος c/a',f(ca,3)]);rows.push(['Ατομική ακτίνα R',f(R*m[2],4)+' nm'],['Θεωρητική πυκνότητα',f(rt,2)+' g/cm³'],['Μετρημένη πυκνότητα',f(m[5],2)+' g/cm³'])}
+ $('o1').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ $('n1').textContent=S==='HCP'?'Το πρίσμα περιέχει 6 άτομα και τρεις μοναδιαίες κυψελίδες των 2 ατόμων. Η R βγαίνει από τη μικρότερη απόσταση ανάμεσα σε γειτονικά άτομα.':S==='SC'?'Την απλή κυβική δομή την έχει από τα στοιχεία μόνο το πολώνιο.':'Οι ακμές της κυψελίδας έχουν μήκος a. Με μέγεθος 100 % τα γειτονικά άτομα ακουμπούν.'}
+$('sseg').onclick=e=>{const s=e.target.dataset.s;if(s){S=s;mets();cell()}};for(const i of['met','rr','cut','rep'])$(i).addEventListener('input',cell);
+// ---------- 2. Miller
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),red=a=>{const g=a.reduce(gcd,0)||1;return a.map(x=>x/g)},bar=a=>a.map(x=>x<0?`<span class="ov">${-x}</span>`:x).join(' '),v2=view('c2',18,20,2.25);
+$('mm').innerHTML=Object.entries(M).filter(e=>e[1][1]!=='HCP').map(([k,m])=>`<option value="${k}">${m[0]} (${m[1]})</option>`).join('');
+const org=a=>a.map(x=>x<0?1:0),fr=x=>{for(let d=1;d<9;d++)if(Math.abs(x*d-Math.round(x*d))<1e-6)return(d===1?String(Math.round(x)):Math.round(x*d)+'/'+d).replace('-','−');return f(x,2)};
+function poly(h){const o=org(h),D=1+h.reduce((s,x,i)=>s+x*o[i],0),P=[];for(const[a,b]of CE){const A=a.reduce((s,x,i)=>s+x*h[i],0)-D,C=b.reduce((s,x,i)=>s+x*h[i],0)-D;for(const p of Math.abs(A-C)<1e-9?(Math.abs(A)<1e-9?[a,b]:[]):(A*C<=1e-12?[a.map((x,i)=>x+(b[i]-x)*A/(A-C))]:[]))if(!P.some(q=>q.every((x,i)=>Math.abs(x-p[i])<1e-6)))P.push(p)}
+ const c=[0,1,2].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length),n=V(...h).normalize(),e=V(...P[0]).sub(V(...c)).normalize(),t=n.clone().cross(e);return P.map(p=>{const q=V(...p).sub(V(...c));return[Math.atan2(q.dot(t),q.dot(e)),p]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function scene2(h,d,o={}){if(!v2)return;const g=new THREE.Group(),lab=[['x',[1.42,0,0]],['y',[0,1.4,0]],['z',[0,0,1.4]]],em=mat(0x1b2f4a),gm=mat(0x657982),rm=mat(0xe0312f);
+ for(const[a,b]of CE)rod(g,V(...a),V(...b),.008,em);for(const a of[[1,0,0],[0,1,0],[0,0,1]])arrow(g,V(...a),V(...a).multiplyScalar(1.33),.011,gm);
+ if(h){const P=poly(h),ge=new THREE.BufferGeometry(),q=[];for(let i=1;i<P.length-1;i++)q.push(...P[0],...P[i],...P[i+1]);ge.setAttribute('position',new THREE.Float32BufferAttribute(q,3));ge.computeVertexNormals();g.add(new THREE.Mesh(ge,new THREE.MeshBasicMaterial({color:0xf2a541,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false})));P.forEach((p,i)=>rod(g,V(...p),V(...P[(i+1)%P.length]),.009,mat(0xd98323)));
+  const O=org(h);if(O.some(x=>x)){ball(g,V(...O),.035,rm);lab.push(['O′',O.map(x=>x*1.09-.04),'#C62828'])}
+  if(o.basis){const D=1+h.reduce((s,x,i)=>s+x*O[i],0);for(const p of atoms(o.basis,1))if(Math.abs(p.reduce((s,x,i)=>s+x*h[i],0)-D)<1e-6)ball(g,V(...p),o.r*.55,mat(o.c))}}
+ if(d){const s=o.start||org(d),m=Math.max(...d.map(Math.abs)),e=s.map((x,i)=>x+d[i]/m);arrow(g,V(...s),V(...e),.016,rm)}v2.set(g,lab)}
+const ints=a=>a.map(i=>Math.max(-4,Math.min(4,Math.round(+$(i).value||0))));
+function mil(){const h0=ints(['h','k','l']),d0=ints(['u','v','w']),h=h0.some(x=>x)?h0:null,d=d0.some(x=>x)?d0:null,m=M[$('mm').value],b=m[1],a=m[2],R=b==='FCC'?Math.SQRT2/4:Math.sqrt(3)/4,rows=[];let x='';
+ scene2(h,d,{basis:$('at').checked?B[b]:null,r:R,c:COL[b]});
+ if(h){const q=red(h),dd=a/Math.hypot(...h),q2=a/Math.hypot(...q),half=b==='FCC'?!q.every(x=>x%2):q.reduce((s,x)=>s+x,0)%2!==0,PD=(b==='FCC'?4:2)/a**3*(half?q2/2:q2);rows.push([`Απόσταση επιπέδων d (${bar(h)})`,f(dd,4)+' nm'],[`Επίπεδη πυκνότητα PD`,f(PD,2)+' nm⁻²']);
+  const O=org(h);x+=`<b>Επίπεδο (${bar(h)}).</b> Τομές με τους άξονες: ${h.map(x=>x?fr(1/x):'∞').join(', ')}. `+(O.some(x=>x)?`Λόγω αρνητικού δείκτη μετράμε από την αρχή O′ στο (${O.join(', ')}). `:'')}else x+='Οι δείκτες 0 0 0 δεν ορίζουν επίπεδο. ';
+ if(d){const q=red(d),L=a*Math.hypot(...q),half=b==='FCC'?q.reduce((s,x)=>s+x,0)%2===0:q.every(x=>x%2);rows.push([`Γραμμική πυκνότητα LD [${bar(d)}]`,f(1/(half?L/2:L),2)+' nm⁻¹'])}else x+='Οι δείκτες 0 0 0 δεν ορίζουν διεύθυνση. ';
+ if(h&&d){const t=h.reduce((s,x,i)=>s+x*d[i],0);rows.push(['hu + kv + lw',t]);x+=t?'Η διεύθυνση τέμνει το επίπεδο.':'Το άθροισμα hu + kv + lw είναι μηδέν, άρα η διεύθυνση είναι παράλληλη στο επίπεδο.';if(!t&&d.length){}}
+ $('o2').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('x2').innerHTML=x}
+for(const i of['h','k','l','u','v','w','mm','at'])$(i).addEventListener('input',mil);
+const PL=[[1,0,0],[0,1,0],[1,1,0],[1,0,1],[1,1,1],[2,1,0],[1,2,0],[2,0,1],[1,1,2],[2,1,1],[1,-1,0],[1,-1,1],[-1,1,1],[1,2,-1],[1,0,2]],DR=[[1,0,0],[1,1,0],[1,1,1],[1,2,0],[2,1,0],[1,1,2],[2,2,1],[1,-1,0],[1,-1,1],[-1,1,2],[0,1,-2],[2,1,2],[1,0,-1]];
+let mode=0,G=null,sc=[0,0];
+function next(){const p=Math.random()<.5,L=p?PL:DR;let a;do a=L[Math.floor(Math.random()*L.length)];while(G&&a===G.a);G={p,a,done:0};show();for(const i of['g1','g2','g3'])$(i).value='';$('gm').textContent='Γράψτε τρεις ακεραίους, με μείον όπου χρειάζεται.'}
+function show(){const{p,a}=G;$('gq').innerHTML=p?'<b>Ποιοι είναι οι δείκτες (h k l) του επιπέδου;</b> Αν υπάρχει κόκκινο σημείο O′, είναι η αρχή των αξόνων.':'<b>Ποιοι είναι οι δείκτες [u v w] της διεύθυνσης;</b> Διαβάστε την από την ουρά προς την αιχμή.';scene2(p?a:null,p?null:a)}
+function expl(){const{p,a}=G,O=org(a);if(p)return`Τομές: ${a.map(x=>x?fr(1/x):'∞').join(', ')}${O.some(x=>x)?` από το O′ (${O.join(', ')})`:''}. Αντίστροφα: ${a.map(fr).join(', ')}. Δείκτες (${bar(a)}).`;const m=Math.max(...a.map(Math.abs)),e=O.map((x,i)=>x+a[i]/m);return`Αιχμή (${e.map(fr).join(', ')}) μείον ουρά (${O.join(', ')}) δίνει ${a.map(x=>fr(x/m)).join(', ')}. Με ακεραίους: [${bar(a)}].`}
+$('gc').onclick=()=>{const t=['g1','g2','g3'].map(i=>$(i).value.trim()),q=t.map(Number),{p,a}=G;if(t.some(x=>x==='')||q.some(x=>!Number.isInteger(x))){$('gm').innerHTML='<span class="no">Χρειάζονται τρεις ακέραιοι.</span>';return}
+ const r=red(q),same=r.every((x,i)=>x===a[i]),neg=r.every((x,i)=>x===-a[i]||x===0&&a[i]===0),exact=q.every((x,i)=>Math.abs(x)===Math.abs(a[i]));let ok=0,t2;
+ if(p){if((same||neg)&&exact){ok=1;t2='Σωστό.'+(neg?' Το αντίθετο πρόσημο δίνει παράλληλο επίπεδο, άρα είναι ισοδύναμο.':'')}else if(same||neg)t2='Κοντά. Στα επίπεδα δεν διαιρούμε και δεν πολλαπλασιάζουμε τους δείκτες: το (2 0 0) έχει τη μισή απόσταση από το (1 0 0).';else t2='Όχι ακόμη. Βρείτε πρώτα τις τομές με τους άξονες και μετά τα αντίστροφα.'}
+ else if(same){ok=1;t2='Σωστό.'+(exact?'':' Στους τελικούς δείκτες γράφουμε τους μικρότερους ακεραίους.')}else if(neg)t2='Η ευθεία είναι σωστή, αλλά η φορά αντίθετη.';else t2='Όχι ακόμη. Αφαιρέστε τις συντεταγμένες της ουράς από της αιχμής.';
+ if(!G.done){sc[1]++;sc[0]+=ok;G.done=1}$('gm').innerHTML=`<b class="${ok?'ok':'no'}">${t2}</b>${ok?' '+expl():''}`;$('gsc').textContent=`Σωστά με την πρώτη: ${sc[0]} από ${sc[1]}`};
+$('gs').onclick=()=>{if(!G.done){sc[1]++;G.done=1;$('gsc').textContent=`Σωστά με την πρώτη: ${sc[0]} από ${sc[1]}`}$('gm').innerHTML=expl()};$('gn').onclick=next;
+function setMode(x){mode=x;$('draw').hidden=!!x;$('game').hidden=!x;document.querySelectorAll('#mseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===x));x?(G?show():next()):mil()}
+$('mseg').onclick=e=>{if(e.target.dataset.m)setMode(+e.target.dataset.m)};
+// ---------- 3. κώδικας
+const PY=$('py').textContent.trim()+'\n';$('src').value=PY;$('rst').onclick=()=>$('src').value=PY;let pyo=0;
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('δίκτυο'));document.head.append(e)});
+// Python μέσα στον browser με το Brython: ο κώδικας εκτελείται και όσα τυπώνει μαζεύονται στο κείμενο t
+const WR=`import sys, traceback
+from browser import window
+class _O:
+    def write(self, s): window.pyWrite(str(s))
+    def flush(self): pass
+sys.stdout = sys.stderr = _O()
+try:
+    exec(window.pySource, {'__name__': '__main__'})
+except BaseException as e:
+    window.pyWrite(type(e).__name__ + ': ' + str(e))
+`;
+$('run').onclick=async()=>{const o=$('out'),b=$('run');b.disabled=true;try{if(!pyo){o.textContent='Φορτώνεται η Python…';await load('lib/brython.min.js');await load('lib/brython_stdlib.js');window.brython({pythonpath:[],debug:0,ids:[]});pyo=1}
+  }catch(e){o.textContent=($('src').value===PY?'Η Python δεν φορτώθηκε σε αυτόν τον browser. Αυτή είναι η έξοδος του ίδιου κώδικα, όπως τυπώνεται στο βιβλίο:\n\n'+$('pyout').textContent.trim():'Η Python δεν φορτώθηκε σε αυτόν τον browser, άρα ο αλλαγμένος κώδικας δεν μπορεί να εκτελεστεί εδώ.');b.disabled=false;return}
+ let t='';window.pyWrite=s=>{t+=s};window.pySource=$('src').value;try{window.__BRYTHON__.runPythonSource(WR,'ergastirio'+(pyo++))}catch(e){t+='\n'+(e.message||e)}o.textContent=t||'Ο κώδικας εκτελέστηκε χωρίς να τυπώσει κάτι.';b.disabled=false};
+// ---------- 4. μοντέλα
+const GL=[['FCC',.36,0],['BCC',.31,0],['HCP',.26,0],['FCC',1,1],['BCC',1,1],['HCP',1,1]],v3=view('c3',18,20,2);
+$('aseg').innerHTML=GL.map((g,i)=>`<button data-g="${i}">${g[0]}${g[2]?', σφαίρες σε επαφή':''}</button>`).join('');
+function model(i){const[s,q,c]=GL[i],ca=Math.sqrt(8/3);document.querySelectorAll('#aseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===+i));if(v3)drawCell(v3,s,ca,s==='FCC'?Math.SQRT2/4:s==='BCC'?Math.sqrt(3)/4:.5,1,q,!!c)}
+$('aseg').onclick=e=>{if(e.target.dataset.g)model(e.target.dataset.g)};model(0);
+// ---------- 5. θέματα
+let TH=[];try{TH=JSON.parse($('themata').textContent)}catch(e){}let ti=0,open_=[];TH.forEach(()=>open_.push(0));
+$('tseg').innerHTML=TH.map((t,i)=>`<button data-t="${i}">Θέμα ${i+1}</button>`).join('');
+function them(){const t=TH[ti];if(!t){$('tb').innerHTML='<p class="msg">Τα θέματα δεν έχουν προστεθεί ακόμη.</p>';return}document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===ti));const n=open_[ti];
+ $('tb').innerHTML=`<h3>${t.titlos}</h3><div class="step">${t.ekfonisi}</div>`+t.vimata.slice(0,n).map(s=>`<div class="step"><h4>${s.titlos}</h4>${s.html}</div>`).join('')+`<div class="seg">${n<t.vimata.length?`<button class="go" data-n="1">Δείξτε: ${t.vimata[n].titlos}</button>`:'<b class="ok">Η λύση ολοκληρώθηκε.</b>'}${n?'<button data-n="0">Από την αρχή</button>':''}</div>`}
+$('tseg').onclick=e=>{if(e.target.dataset.t){ti=+e.target.dataset.t;them()}};$('tb').onclick=e=>{const n=e.target.dataset.n;if(n){open_[ti]=n==='1'?open_[ti]+1:0;them()}};
+// ---------- πλοήγηση και κατάσταση
+const SEC=['kypselida','miller','kodikas','ar','themata'];
+function route(){const s=SEC.includes(location.hash.slice(1))?location.hash.slice(1):SEC[0];for(const x of SEC)$('s-'+x).classList.toggle('on',x===s);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+s){a.setAttribute('aria-current','page');const n=a.closest('nav');n.scrollLeft=a.offsetLeft-20}else a.removeAttribute('aria-current')});if(s==='ar')v3&&v3.draw();if(s==='kypselida')v1&&v1.draw();if(s==='miller')v2&&v2.draw()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ids=['rr','rep','h','k','l','u','v','w','mm'],hot=window.claude&&window.claude.hot;
+function start(d){if(d&&d.S){S=d.S;mets();if(d.met)$('met').value=d.met;for(const i of ids)if(d.f&&d.f[i]!=null)$(i).value=d.f[i];$('cut').checked=!!d.cut;if(d.src)$('src').value=d.src;ti=d.ti||0;if(d.op&&d.op.length===open_.length)open_=d.op}else mets();cell();mil();them();route()}
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,met:$('met').value,f:Object.fromEntries(ids.map(i=>[i,$(i).value])),cut:$('cut').checked,src:$('src').value===PY?'':$('src').value,ti,op:open_}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script></body></html>
