@@ -2,7 +2,7 @@
 
 Η σελίδα: https://sgeorgantzinos.github.io/ylika-ar/
 
-- `kef01.html` έως `kef26.html`: το εργαστήριο κάθε κεφαλαίου
+- `kef01.html` έως `kef28.html`: το εργαστήριο κάθε κεφαλαίου
 - `ar.html?m=fcc`: κυψελίδες σε 3Δ και AR (`fcc`, `bcc`, `hcp`, `fcc_sfaires`, `bcc_sfaires`, `hcp_sfaires`)
 
 Οι διευθύνσεις και τα `#τμήματα` είναι τυπωμένα στο βιβλίο ως κωδικοί QR. Μην τα μετονομάζετε.
